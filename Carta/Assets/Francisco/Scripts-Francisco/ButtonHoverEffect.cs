@@ -6,33 +6,54 @@ public class ButtonHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerEx
 {
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip hoverSound;
-
     [SerializeField] private Image targetImage;
+
     public Color normalColor = Color.white;
     public Color hoverColor = Color.cyan;
-
     public float scaleMultiplier = 1.1f;
+    [SerializeField] private float transitionSpeed = 14f;
 
     private Vector3 originalScale;
+    private Vector3 targetScale;
+    private Color targetColor;
 
-    void Start()
+    private void Awake()
     {
+        if (targetImage == null)
+            targetImage = GetComponent<Image>();
+
         originalScale = transform.localScale;
-        targetImage.color = normalColor;
+        targetScale = originalScale;
+        targetColor = normalColor;
+    }
+
+    private void Start()
+    {
+        if (targetImage != null)
+            targetImage.color = normalColor;
+    }
+
+    private void Update()
+    {
+        float blend = 1f - Mathf.Exp(-transitionSpeed * Time.unscaledDeltaTime);
+        transform.localScale = Vector3.Lerp(transform.localScale, targetScale, blend);
+
+        if (targetImage != null)
+            targetImage.color = Color.Lerp(targetImage.color, targetColor, blend);
     }
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        targetImage.color = hoverColor;
-        transform.localScale = originalScale * scaleMultiplier;
+        targetColor = hoverColor;
+        targetScale = originalScale * scaleMultiplier;
 
-        if (audioSource && hoverSound && !audioSource.isPlaying)
+        if (audioSource != null && hoverSound != null && !audioSource.isPlaying)
             audioSource.PlayOneShot(hoverSound);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        targetImage.color = normalColor;
-        transform.localScale = originalScale;
+        targetColor = normalColor;
+        targetScale = originalScale;
     }
 }

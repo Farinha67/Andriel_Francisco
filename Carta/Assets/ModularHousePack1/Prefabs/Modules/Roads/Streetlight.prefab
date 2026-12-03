@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6383545965103259898}
+  - component: {fileID: 7832190045176300441}
   m_Layer: 0
   m_Name: Streetlight
   m_TagString: Untagged
@@ -16,6 +17,22 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &7832190045176300441
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2492717485787309153}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d3fa9814be54f35a8c27d69041b763e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::StreetlightLightSetup
+  lampOffset: {x: 0, y: 1.62, z: 0.05}
+  lampRange: 12
+  lampIntensity: 2
+  lampColor: {r: 1, g: 0.76, b: 0.48, a: 1}
 --- !u!4 &6383545965103259898
 Transform:
   m_ObjectHideFlags: 0

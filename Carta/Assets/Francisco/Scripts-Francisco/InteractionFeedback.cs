@@ -1,118 +1,50 @@
-
 using TMPro;
 using UnityEngine;
 
 public class InteractionFeedback : MonoBehaviour
 {
-    [Header("Referências")]
+    [Header("References")]
     [SerializeField] private Camera cameraJogador;
     [SerializeField] private TMP_Text crosshair;
     [SerializeField] private GameObject promptNPC;
     [SerializeField] private TMP_Text textoPrompt;
-
-    [Header("Alcances")]
+    [Header("Ranges")]
     [SerializeField] private float alcanceItem = 10f;
     [SerializeField] private float alcanceNPC = 3f;
-
-    [Header("Cores da mira")]
+    [Header("Crosshair colors")]
     [SerializeField] private Color corNormal = Color.white;
-    [SerializeField] private Color corItem = Color.green;
-    [SerializeField] private Color corNPC = Color.yellow;
-
-    [Header("Detecção")]
+    [SerializeField] private Color corItem = new Color(0.55f, 0.9f, 0.62f, 1f);
+    [SerializeField] private Color corNPC = new Color(0.95f, 0.78f, 0.43f, 1f);
     [SerializeField] private LayerMask camadasDetectaveis = ~0;
 
     private void Start()
     {
-        if (promptNPC != null)
-            promptNPC.SetActive(false);
-
+        if (cameraJogador == null) cameraJogador = GetComponentInChildren<Camera>(true);
+        if (promptNPC != null) promptNPC.SetActive(false);
+        if (textoPrompt != null) textoPrompt.text = "";
         AtualizarMira(corNormal);
     }
 
     private void Update()
     {
-        if (cameraJogador == null)
-            return;
-
-        DetectarAlvo();
-    }
-
-    private void DetectarAlvo()
-    {
-        Ray raio = cameraJogador.ViewportPointToRay(
-            new Vector3(0.5f, 0.5f, 0f)
-        );
-
-        float alcanceMaximo = Mathf.Max(alcanceItem, alcanceNPC);
-
-        bool acertou = Physics.Raycast(
-            raio,
-            out RaycastHit hit,
-            alcanceMaximo,
-            camadasDetectaveis,
-            QueryTriggerInteraction.Ignore
-        );
-
-        bool mirandoNPC = false;
-        bool mirandoItem = false;
-
-        if (acertou)
-        {
-            Transform alvo = hit.collider.transform;
-
-            bool tagNPC = hit.collider.CompareTag("NPC") ||
-                          alvo.root.CompareTag("NPC");
-
-            if (tagNPC && hit.distance <= alcanceNPC)
-            {
-                mirandoNPC = true;
-            }
-            else
-            {
-                WorldItem item =
-                    hit.collider.GetComponentInParent<WorldItem>();
-
-                if (item != null &&
-                    item.CompareTag("Item") &&
-                    hit.distance <= alcanceItem)
-                {
-                    mirandoItem = true;
-                }
-            }
-        }
-
-        if (mirandoNPC)
-        {
-            AtualizarMira(corNPC);
-            MostrarPromptNPC(true);
-        }
-        else if (mirandoItem)
-        {
-            AtualizarMira(corItem);
-            MostrarPromptNPC(false);
-        }
-        else
+        if (cameraJogador == null || Time.timeScale == 0f || GameHUD.IsShopOpen || GameHUD.IsDialogueOpen)
         {
             AtualizarMira(corNormal);
-            MostrarPromptNPC(false);
+            return;
         }
+        Ray ray = cameraJogador.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        bool acertou = Physics.Raycast(ray, out RaycastHit hit, Mathf.Max(alcanceItem, alcanceNPC), camadasDetectaveis, QueryTriggerInteraction.Ignore);
+        if (acertou && (hit.collider.CompareTag("NPC") || hit.collider.transform.root.CompareTag("NPC")) && hit.distance <= alcanceNPC)
+            AtualizarMira(corNPC);
+        else if (acertou && hit.collider.GetComponentInParent<WorldItem>() != null && hit.distance <= alcanceItem)
+            AtualizarMira(corItem);
+        else AtualizarMira(corNormal);
     }
 
-    private void AtualizarMira(Color cor)
+    private void AtualizarMira(Color color)
     {
-        if (crosshair != null)
-            crosshair.color = cor;
-    }
-
-    private void MostrarPromptNPC(bool mostrar)
-    {
-        if (promptNPC != null &&
-            promptNPC.activeSelf != mostrar)
-        {
-            promptNPC.SetActive(mostrar);
-        }
-
-        
+        if (crosshair != null) crosshair.color = color;
+        if (promptNPC != null && promptNPC.activeSelf) promptNPC.SetActive(false);
+        if (textoPrompt != null) textoPrompt.text = "";
     }
 }

@@ -1,74 +1,56 @@
-
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PauseMenu : MonoBehaviour
 {
-    [Header("Painel de Pause")]
+    [Header("Pause panel")]
     [SerializeField] private GameObject pausePainel;
-
-    [Header("Configurações")]
+    [Header("Settings")]
     [SerializeField] private KeyCode teclaPause = KeyCode.Escape;
     [SerializeField] private bool iniciarPausado = false;
+    private bool pausado;
 
-    private bool pausado = false;
-
-    void Start()
+    private void Start()
     {
         pausado = iniciarPausado;
-
-        if (pausePainel != null)
-            pausePainel.SetActive(pausado);
-
+        if (pausePainel != null) pausePainel.SetActive(pausado);
         AtualizarEstado();
     }
 
-    void Update()
+    private void Update()
     {
-        if (Input.GetKeyDown(teclaPause))
-        {
-            AlternarPause();
-        }
+        if (GameHUD.IsShopOpen || GameHUD.IsDialogueOpen) return;
+        if (Input.GetKeyDown(teclaPause)) AlternarPause();
     }
 
     public void AlternarPause()
     {
+        if (GameHUD.IsShopOpen) return;
         pausado = !pausado;
-
-        if (pausePainel != null)
-            pausePainel.SetActive(pausado);
-
+        if (pausePainel != null) pausePainel.SetActive(pausado);
         AtualizarEstado();
     }
 
     public void Pausar()
     {
         pausado = true;
-
-        if (pausePainel != null)
-            pausePainel.SetActive(true);
-
+        if (pausePainel != null) pausePainel.SetActive(true);
         AtualizarEstado();
     }
 
     public void Continuar()
     {
         pausado = false;
-
-        if (pausePainel != null)
-            pausePainel.SetActive(false);
-
+        if (pausePainel != null) pausePainel.SetActive(false);
         AtualizarEstado();
     }
 
     private void AtualizarEstado()
     {
         Time.timeScale = pausado ? 0f : 1f;
-
-        Cursor.lockState = pausado
-            ? CursorLockMode.None
-            : CursorLockMode.Locked;
-
+        Cursor.lockState = pausado ? CursorLockMode.None : CursorLockMode.Locked;
         Cursor.visible = pausado;
+        GameHUD.SetPaused(pausado);
     }
 
     public void SairDoJogo()
@@ -80,7 +62,6 @@ public class PauseMenu : MonoBehaviour
     public void VoltarAoMenuPrincipal()
     {
         Time.timeScale = 1f;
-        UnityEngine.SceneManagement.SceneManager.LoadScene("Menu");
-        pausePainel.SetActive(false);
+        SceneManager.LoadScene("Menu");
     }
 }

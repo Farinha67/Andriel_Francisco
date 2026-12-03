@@ -1,29 +1,24 @@
-
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections;
 
 public class CenaDelegacia : MonoBehaviour
 {
-    [Header("JOGADOR")]
+    [Header("Player")]
     public Transform jogador;
-
-    [Header("OFICIAL")]
+    [Header("Officer")]
     public Transform oficial;
     public float distanciaInteracao = 3f;
-
-    [Header("VIATURA")]
+    [Header("Police car")]
     public GameObject carroPolicia;
     public Transform pontoChegada;
     public Transform pontoEntradaCarro;
     public float velocidadeCarro = 8f;
     public float distanciaCarro = 3f;
-
-    [Header("PROXIMA CENA")]
-    public string nomeCenaInterrogatorio = "Interrogatorio";
-    public float duracaoFade = 4f;
-
-    [Header("DIALOGOS")]
+    [Header("Next scene")]
+    public string nomeCenaInterrogatorio = "InterrogatorioFinal";
+    public float duracaoFade = 2f;
+    [Header("Dialogue")]
     public float tempoDialogo = 3f;
 
     private bool conversando;
@@ -33,291 +28,134 @@ public class CenaDelegacia : MonoBehaviour
     private bool podeEntrar;
     private bool fim;
 
-    private string mensagemObjetivo =
-        "Vá à delegacia e fale com um oficial.";
-
-    private string mensagemDialogo = "";
-
-    private float fadeAlpha;
-
-    private GUIStyle estilo;
-
-    void Start()
+    private void Start()
     {
-        if (carroPolicia != null)
-            carroPolicia.SetActive(false);
+        if (carroPolicia != null) carroPolicia.SetActive(false);
+        GameHUD.SetTask("Va a delegacia e fale com um oficial");
+        GameHUD.SetTaskDetails("Aproxime-se e aperte E para conversar.");
     }
 
-    void Update()
+    private void Update()
     {
-        if (jogador == null || fim)
-            return;
-
-        // NÃO PERMITE FALAR COM O OFICIAL NOVAMENTE
-
-        if (!dialogoConcluido && !conversando &&
-            !aguardandoEntrada && oficial != null)
+        if (jogador == null || fim || Time.timeScale == 0f || GameHUD.IsShopOpen || GameHUD.IsDialogueOpen)
         {
-            float distancia = DistanciaHorizontal(
-                jogador.position,
-                oficial.position
-            );
-
-            podeConversar = distancia <= distanciaInteracao;
-
-            if (podeConversar && Input.GetKeyDown(KeyCode.E))
+            GameHUD.ClearPrompt(this);
+            return;
+        }
+        podeConversar = !dialogoConcluido && !conversando && !aguardandoEntrada && oficial != null &&
+                         DistanciaHorizontal(jogador.position, oficial.position) <= distanciaInteracao;
+        podeEntrar = aguardandoEntrada && !conversando && DistanciaDoPontoDeEntrada() <= distanciaCarro;
+        if (podeConversar)
+        {
+            GameHUD.SetPrompt(this, "E  -  Falar com o oficial", 20);
+            if (Input.GetKeyDown(KeyCode.E) && GameHUD.IsPrimaryPrompt(this))
             {
                 dialogoConcluido = true;
                 podeConversar = false;
-
+                GameHUD.ClearPrompt(this);
                 StartCoroutine(SequenciaDelegacia());
             }
         }
-        else
+        else if (podeEntrar)
         {
-            podeConversar = false;
+            GameHUD.SetPrompt(this, "E  -  Entrar na viatura", 20);
+            if (Input.GetKeyDown(KeyCode.E) && GameHUD.IsPrimaryPrompt(this)) StartCoroutine(EntrarNaViatura());
         }
-
-        // INTERAÇÃO COM A VIATURA
-
-        if (aguardandoEntrada && !conversando)
-        {
-            Transform alvo = pontoEntradaCarro != null
-                ? pontoEntradaCarro
-                : carroPolicia != null
-                    ? carroPolicia.transform
-                    : null;
-
-            if (alvo != null)
-            {
-                float distancia = DistanciaHorizontal(
-                    jogador.position,
-                    alvo.position
-                );
-
-                podeEntrar = distancia <= distanciaCarro;
-
-                if (podeEntrar && Input.GetKeyDown(KeyCode.E))
-                {
-                    StartCoroutine(EntrarNaViatura());
-                }
-            }
-        }
-        else
-        {
-            podeEntrar = false;
-        }
+        else GameHUD.ClearPrompt(this);
     }
 
-    float DistanciaHorizontal(Vector3 a, Vector3 b)
+    private float DistanciaDoPontoDeEntrada()
     {
-        a.y = 0;
-        b.y = 0;
+        Transform alvo = pontoEntradaCarro != null ? pontoEntradaCarro : (carroPolicia != null ? carroPolicia.transform : null);
+        return alvo == null ? float.MaxValue : DistanciaHorizontal(jogador.position, alvo.position);
+    }
 
+    private float DistanciaHorizontal(Vector3 a, Vector3 b)
+    {
+        a.y = 0f;
+        b.y = 0f;
         return Vector3.Distance(a, b);
     }
 
-    IEnumerator SequenciaDelegacia()
+    private IEnumerator Falar(string fala, float duracao)
+    {
+        GameHUD.ShowDialogue(fala);
+        yield return new WaitForSeconds(duracao);
+        GameHUD.HideDialogue();
+    }
+
+    private IEnumerator SequenciaDelegacia()
     {
         conversando = true;
-        mensagemObjetivo = "";
-
-        mensagemDialogo = "Oficial: Encontramos seu carro.";
-        yield return new WaitForSeconds(tempoDialogo);
-
-        mensagemDialogo =
-            "Oficial: Mas precisamos conversar sobre uma coisa.";
-        yield return new WaitForSeconds(tempoDialogo);
-
-        mensagemDialogo =
-            "Oficial: Sua avó foi encontrada morta, enrolada em um tapete que estava sobre seu veículo.";
-        yield return new WaitForSeconds(5f);
-
-        mensagemDialogo =
-            "Jogador: O QUÊ?! Eu não sabia de nada!";
-        yield return new WaitForSeconds(tempoDialogo);
-
-        mensagemDialogo =
-            "Oficial: Precisamos entender o que aconteceu.";
-        yield return new WaitForSeconds(tempoDialogo);
-
-        mensagemDialogo =
-            "Oficial: Me acompanhe até a delegacia. Precisamos fazer algumas perguntas.";
-        yield return new WaitForSeconds(4f);
-
-        mensagemDialogo =
-            "Oficial: Entre na viatura, por favor.";
-        yield return new WaitForSeconds(3f);
-
-        mensagemDialogo = "";
-
-        // CHEGADA DA VIATURA
+        GameHUD.SetTask("Converse com o oficial");
+        GameHUD.SetTaskDetails("Acompanhe as informacoes.");
+        yield return Falar("Oficial: Encontramos seu carro.", tempoDialogo);
+        yield return Falar("Oficial: Mas precisamos conversar sobre uma coisa.", tempoDialogo);
+        yield return Falar("Oficial: Sua av\u00F3 foi encontrada no tapete que estava sobre o veiculo.", 4f);
+        yield return Falar("Jogador: O que?! Eu nao sabia de nada!", tempoDialogo);
+        yield return Falar("Oficial: Precisamos entender o que aconteceu.", tempoDialogo);
+        yield return Falar("Oficial: Me acompanhe ate a delegacia. Precisamos fazer algumas perguntas.", 4f);
+        yield return Falar("Oficial: Entre na viatura, por favor.", 3f);
 
         if (carroPolicia != null)
         {
             carroPolicia.SetActive(true);
-
             if (pontoChegada != null)
             {
-                while (DistanciaHorizontal(
-                    carroPolicia.transform.position,
-                    pontoChegada.position) > 0.2f)
+                while (DistanciaHorizontal(carroPolicia.transform.position, pontoChegada.position) > 0.2f)
                 {
-                    Vector3 direcao =
-                        pontoChegada.position -
-                        carroPolicia.transform.position;
-
-                    direcao.y = 0;
-
+                    Vector3 direcao = pontoChegada.position - carroPolicia.transform.position;
+                    direcao.y = 0f;
                     if (direcao.sqrMagnitude > 0.001f)
-                    {
-                        Quaternion rotacao =
-                            Quaternion.LookRotation(direcao);
-
-                        carroPolicia.transform.rotation =
-                            Quaternion.Slerp(
-                                carroPolicia.transform.rotation,
-                                rotacao,
-                                Time.deltaTime * 3f
-                            );
-                    }
-
-                    carroPolicia.transform.position =
-                        Vector3.MoveTowards(
-                            carroPolicia.transform.position,
-                            pontoChegada.position,
-                            velocidadeCarro * Time.deltaTime
-                        );
-
+                        carroPolicia.transform.rotation = Quaternion.Slerp(carroPolicia.transform.rotation, Quaternion.LookRotation(direcao), Time.deltaTime * 3f);
+                    carroPolicia.transform.position = Vector3.MoveTowards(carroPolicia.transform.position, pontoChegada.position, velocidadeCarro * Time.deltaTime);
                     yield return null;
                 }
             }
         }
-
-        // AGUARDAR O JOGADOR
-
-        mensagemObjetivo = "Entre na viatura policial.";
-
-        conversando = false;
         aguardandoEntrada = true;
+        conversando = false;
+        GameHUD.SetTask("Entre na viatura policial");
+        GameHUD.SetTaskDetails("Aproxime-se e aperte E.");
     }
 
-    IEnumerator EntrarNaViatura()
+    private IEnumerator EntrarNaViatura()
     {
         conversando = true;
         aguardandoEntrada = false;
         podeEntrar = false;
-
-        mensagemObjetivo = "";
-        mensagemDialogo = "Indo para a delegacia...";
-
-        yield return new WaitForSeconds(1f);
-
-        // FADE DE 4 SEGUNDOS
-
+        GameHUD.ClearPrompt(this);
+        GameHUD.SetTask("Seguindo para a delegacia...");
+        GameHUD.SetTaskDetails("");
+        yield return Falar("Jogador: Vamos.", 1f);
         yield return StartCoroutine(Fade(1f));
-
         fim = true;
-
-        SceneManager.LoadScene(nomeCenaInterrogatorio);
+        if (Application.CanStreamedLevelBeLoaded(nomeCenaInterrogatorio)) SceneManager.LoadScene(nomeCenaInterrogatorio);
+        else
+        {
+            fim = false;
+            GameHUD.SetFade(0f);
+            GameHUD.SetTask("Nao foi possivel continuar");
+            GameHUD.SetTaskDetails("A proxima cena nao esta no Build Profiles.");
+            Debug.LogError("CenaDelegacia: next scene '" + nomeCenaInterrogatorio + "' is not included in Build Profiles.");
+        }
     }
 
-    IEnumerator Fade(float destino)
+    private IEnumerator Fade(float destino)
     {
-        float inicio = fadeAlpha;
         float tempo = 0f;
-
         while (tempo < duracaoFade)
         {
-            tempo += Time.deltaTime;
-
-            fadeAlpha = Mathf.Lerp(
-                inicio,
-                destino,
-                tempo / duracaoFade
-            );
-
+            tempo += Time.unscaledDeltaTime;
+            GameHUD.SetFade(Mathf.Lerp(0f, destino, Mathf.Clamp01(tempo / duracaoFade)));
             yield return null;
         }
-
-        fadeAlpha = destino;
+        GameHUD.SetFade(destino);
     }
 
-    void OnGUI()
+    private void OnDisable()
     {
-        if (estilo == null)
-        {
-            estilo = new GUIStyle(GUI.skin.label);
-            estilo.fontSize = 22;
-            estilo.fontStyle = FontStyle.Bold;
-            estilo.alignment = TextAnchor.MiddleCenter;
-            estilo.normal.textColor = Color.white;
-            estilo.wordWrap = true;
-        }
-
-        string textoTela = "";
-
-        // PRIORIDADE DAS MENSAGENS
-
-        if (!string.IsNullOrEmpty(mensagemDialogo))
-        {
-            textoTela = mensagemDialogo;
-        }
-        else if (aguardandoEntrada)
-        {
-            if (podeEntrar)
-                textoTela = "Aperte E para entrar na viatura";
-            else
-                textoTela = "Vá até a viatura policial.";
-        }
-        else if (podeConversar && !dialogoConcluido)
-        {
-            textoTela = "Aperte E para falar com um oficial";
-        }
-        else if (!dialogoConcluido && !conversando)
-        {
-            textoTela = mensagemObjetivo;
-        }
-
-        // MOSTRAR APENAS UMA MENSAGEM
-
-        if (!string.IsNullOrEmpty(textoTela))
-        {
-            GUI.Box(
-                new Rect(
-                    Screen.width / 2 - 400,
-                    Screen.height - 130,
-                    800,
-                    90
-                ), ""
-            );
-
-            GUI.Label(
-                new Rect(
-                    Screen.width / 2 - 390,
-                    Screen.height - 125,
-                    780,
-                    80
-                ),
-                textoTela,
-                estilo
-            );
-        }
-
-        // FADE PRETO
-
-        if (fadeAlpha > 0f)
-        {
-            Color anterior = GUI.color;
-
-            GUI.color = new Color(0, 0, 0, fadeAlpha);
-
-            GUI.DrawTexture(
-                new Rect(0, 0, Screen.width, Screen.height),
-                Texture2D.whiteTexture
-            );
-
-            GUI.color = anterior;
-        }
+        GameHUD.ClearPrompt(this);
+        GameHUD.HideDialogue();
     }
 }

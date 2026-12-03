@@ -1,33 +1,21 @@
-
-using UnityEngine;
 using TMPro;
+using UnityEngine;
 
 public class BoxCounter : MonoBehaviour
 {
-    public TextMeshProUGUI counterText;
-
+    public TMP_Text counterText;
     public int currentBoxes = 0;
     public int maxBoxes = 5;
 
-    void Start()
+    private void Start()
     {
-        AtualizarTexto();
+        // The task tab now owns the visible crate count.
+        if (counterText != null) counterText.gameObject.SetActive(false);
     }
 
     public void AddBox()
     {
-        if (currentBoxes >= maxBoxes)
-            return;
-
-        currentBoxes++;
-        AtualizarTexto();
-    }
-
-    void AtualizarTexto()
-    {
-        if (counterText != null)
-        {
-            counterText.text = currentBoxes + "/" + maxBoxes;
-        }
+        if (currentBoxes < maxBoxes) currentBoxes++;
+        if (counterText != null) counterText.text = currentBoxes + "/" + maxBoxes;
     }
 }

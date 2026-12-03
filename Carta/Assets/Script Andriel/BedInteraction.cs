@@ -1,64 +1,32 @@
-
 using UnityEngine;
 
 public class BedInteraction : MonoBehaviour
 {
-    [Header("Jogador")]
+    [Header("Player")]
     public Transform player;
     public float distanciaInteracao = 2.5f;
 
-    private bool jogadorPerto;
-
-    void Start()
+    private void Start()
     {
         if (player == null)
         {
             GameObject obj = GameObject.FindGameObjectWithTag("Player");
-
-            if (obj != null)
-                player = obj.transform;
+            if (obj != null) player = obj.transform;
         }
     }
 
-    void Update()
+    private void Update()
     {
-        if (player == null || Scene1Manager.Instance == null)
-            return;
-
-        jogadorPerto = Vector3.Distance(
-            player.position,
-            transform.position
-        ) <= distanciaInteracao;
-
-        if (jogadorPerto &&
-            Input.GetKeyDown(KeyCode.E) &&
-            Scene1Manager.Instance.PodeDescansar())
+        bool liberado = Scene1Manager.Instance != null && Scene1Manager.Instance.PodeDescansar();
+        bool perto = player != null && Vector3.Distance(player.position, transform.position) <= distanciaInteracao;
+        bool mostrar = perto && liberado && Time.timeScale > 0f && !GameHUD.IsShopOpen && !GameHUD.IsDialogueOpen;
+        if (mostrar)
         {
-            Scene1Manager.Instance.IniciarSono();
+            GameHUD.SetPrompt(this, "E  -  Dormir e continuar", 20);
+            if (Input.GetKeyDown(KeyCode.E) && GameHUD.IsPrimaryPrompt(this)) Scene1Manager.Instance.IniciarSono();
         }
+        else GameHUD.ClearPrompt(this);
     }
 
-    void OnGUI()
-    {
-        if (!jogadorPerto ||
-            Scene1Manager.Instance == null ||
-            !Scene1Manager.Instance.PodeDescansar())
-            return;
-
-        GUIStyle estilo = new GUIStyle(GUI.skin.label);
-        estilo.fontSize = 24;
-        estilo.alignment = TextAnchor.MiddleCenter;
-        estilo.normal.textColor = Color.white;
-
-        GUI.Label(
-            new Rect(
-                Screen.width / 2 - 200,
-                Screen.height - 120,
-                400,
-                50
-            ),
-            "Aperte E para dormir",
-            estilo
-        );
-    }
+    private void OnDisable() { GameHUD.ClearPrompt(this); }
 }

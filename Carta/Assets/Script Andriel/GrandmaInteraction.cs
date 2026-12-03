@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using System.Collections;
 
@@ -6,76 +5,40 @@ public class GrandmaInteraction : MonoBehaviour
 {
     public Transform player;
     public float distanciaInteracao = 3f;
-
-    private bool jogadorPerto;
     private bool conversando;
     private bool conversaTerminada;
 
-    void Start()
+    private void Start()
     {
         if (player == null)
         {
             GameObject obj = GameObject.FindGameObjectWithTag("Player");
-
-            if (obj != null)
-                player = obj.transform;
+            if (obj != null) player = obj.transform;
         }
     }
 
-    void Update()
+    private void Update()
     {
-        if (player == null || Scene1Manager.Instance == null)
-            return;
-
-        jogadorPerto =
-            Vector3.Distance(player.position, transform.position)
-            <= distanciaInteracao;
-
-        if (jogadorPerto &&
-            Input.GetKeyDown(KeyCode.E) &&
-            Scene1Manager.Instance.PodeFalarComAvo() &&
-            !conversando &&
-            !conversaTerminada)
+        bool liberada = Scene1Manager.Instance != null && Scene1Manager.Instance.PodeFalarComAvo();
+        bool perto = player != null && Vector3.Distance(player.position, transform.position) <= distanciaInteracao;
+        bool mostrar = perto && liberada && !conversando && !conversaTerminada && Time.timeScale > 0f &&
+                       !GameHUD.IsShopOpen && !GameHUD.IsDialogueOpen;
+        if (mostrar)
         {
-            StartCoroutine(IniciarConversa());
+            GameHUD.SetPrompt(this, "E  -  Conversar com a vov\u00F3", 20);
+            if (Input.GetKeyDown(KeyCode.E) && GameHUD.IsPrimaryPrompt(this)) StartCoroutine(IniciarConversa());
         }
+        else GameHUD.ClearPrompt(this);
     }
 
-    IEnumerator IniciarConversa()
+    private IEnumerator IniciarConversa()
     {
         conversando = true;
-
-        yield return StartCoroutine(
-            Scene1Manager.Instance.ConversaComAvo()
-        );
-
+        yield return StartCoroutine(Scene1Manager.Instance.ConversaComAvo());
         conversaTerminada = true;
         conversando = false;
+        GameHUD.ClearPrompt(this);
     }
 
-    void OnGUI()
-    {
-        if (!jogadorPerto || conversando || conversaTerminada)
-            return;
-
-        if (Scene1Manager.Instance == null ||
-            !Scene1Manager.Instance.PodeFalarComAvo())
-            return;
-
-        GUIStyle estilo = new GUIStyle(GUI.skin.label);
-        estilo.fontSize = 24;
-        estilo.alignment = TextAnchor.MiddleCenter;
-        estilo.normal.textColor = Color.white;
-
-        GUI.Label(
-            new Rect(
-                Screen.width / 2 - 200,
-                Screen.height - 120,
-                400,
-                50
-            ),
-            "Aperte E para falar com a vó",
-            estilo
-        );
-    }
+    private void OnDisable() { GameHUD.ClearPrompt(this); }
 }

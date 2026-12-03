@@ -67,7 +67,7 @@ public class Scene1Manager : MonoBehaviour
         yield return Falar("V\u00F3: Muito bem, meu filho!");
         yield return Falar("Neto: E como a senhora vai viajar?");
         yield return Falar("V\u00F3: Vou enrolada naquele tapete, em cima do carro!");
-        yield return Falar("Neto: A senhora so pode estar brincando...");
+        yield return Falar("Neto: A senhora s\u00F3 pode estar brincando...");
         yield return Falar("V\u00F3: Anda logo, menino!");
         if (grandma != null) grandma.IrAteCarro();
         else Debug.LogError("Scene1Manager: grandma reference is missing.");
@@ -77,7 +77,7 @@ public class Scene1Manager : MonoBehaviour
 
     private IEnumerator SequenciaDescanso()
     {
-        yield return Falar("Pronto. Agora esta tudo preparado para a viagem.");
+        yield return Falar("Pronto. Agora est\u00E1 tudo preparado para a viagem.");
         yield return Falar("Estou cansado... o dia foi cheio demais.");
         yield return Falar("Vou dormir um pouco antes de partir.");
         descansoLiberado = true;

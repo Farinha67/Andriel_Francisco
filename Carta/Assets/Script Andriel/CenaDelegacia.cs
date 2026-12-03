@@ -31,7 +31,7 @@ public class CenaDelegacia : MonoBehaviour
     private void Start()
     {
         if (carroPolicia != null) carroPolicia.SetActive(false);
-        GameHUD.SetTask("Va a delegacia e fale com um oficial");
+        GameHUD.SetTask("V\u00E1 \u00E0 delegacia e fale com um oficial");
         GameHUD.SetTaskDetails("Aproxime-se e aperte E para conversar.");
     }
 
@@ -88,13 +88,12 @@ public class CenaDelegacia : MonoBehaviour
     {
         conversando = true;
         GameHUD.SetTask("Converse com o oficial");
-        GameHUD.SetTaskDetails("Acompanhe as informacoes.");
-        yield return Falar("Oficial: Encontramos seu carro.", tempoDialogo);
-        yield return Falar("Oficial: Mas precisamos conversar sobre uma coisa.", tempoDialogo);
-        yield return Falar("Oficial: Sua av\u00F3 foi encontrada no tapete que estava sobre o veiculo.", 4f);
-        yield return Falar("Jogador: O que?! Eu nao sabia de nada!", tempoDialogo);
-        yield return Falar("Oficial: Precisamos entender o que aconteceu.", tempoDialogo);
-        yield return Falar("Oficial: Me acompanhe ate a delegacia. Precisamos fazer algumas perguntas.", 4f);
+        GameHUD.SetTaskDetails("Acompanhe as informa\u00E7\u00F5es.");
+        yield return Falar("Oficial: Encontramos seu carro depois da colis\u00E3o.", tempoDialogo);
+        yield return Falar("Oficial: Sua av\u00F3 foi encontrada perto do carro, enrolada no tapete.", 4f);
+        yield return Falar("Neto: Eu ouvi a batida... e vi o tapete cair. N\u00E3o sabia onde ela estava.", 4f);
+        yield return Falar("Oficial: Ela est\u00E1 sendo avaliada. Precisamos registrar o que aconteceu.", 4f);
+        yield return Falar("Oficial: Acompanhe-me at\u00E9 a delegacia, por favor.", 3.5f);
         yield return Falar("Oficial: Entre na viatura, por favor.", 3f);
 
         if (carroPolicia != null)
@@ -135,8 +134,8 @@ public class CenaDelegacia : MonoBehaviour
         {
             fim = false;
             GameHUD.SetFade(0f);
-            GameHUD.SetTask("Nao foi possivel continuar");
-            GameHUD.SetTaskDetails("A proxima cena nao esta no Build Profiles.");
+            GameHUD.SetTask("N\u00E3o foi poss\u00EDvel continuar");
+            GameHUD.SetTaskDetails("A pr\u00F3xima cena n\u00E3o est\u00E1 no Build Profiles.");
             Debug.LogError("CenaDelegacia: next scene '" + nomeCenaInterrogatorio + "' is not included in Build Profiles.");
         }
     }

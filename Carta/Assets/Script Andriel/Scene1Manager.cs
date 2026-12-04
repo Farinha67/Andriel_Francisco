@@ -29,6 +29,28 @@ public class Scene1Manager : MonoBehaviour
 
     private void Start()
     {
+        if (SceneManager.GetActiveScene().name == "DriveGame")
+        {
+            caixas = 5;
+            conversaLiberada = true;
+            conversaIniciada = true;
+            descansoLiberado = true;
+
+            if (grandma != null)
+            {
+                if (grandma.tapete != null)
+                {
+                    if (grandma.pontoTapete != null)
+                        grandma.tapete.transform.SetPositionAndRotation(grandma.pontoTapete.position, grandma.pontoTapete.rotation);
+                    grandma.tapete.SetActive(true);
+                }
+                grandma.gameObject.SetActive(false);
+            }
+
+            GameHUD.SetTask("Venda as maçãs e siga viagem");
+            GameHUD.SetTaskDetails("Converse com o lojista. Depois, descanse antes de partir.");
+            return;
+        }
         GameHUD.SetTask("Leve as caixas at\u00E9 o carro");
         GameHUD.SetTaskDetails("Caixas: 0/5  -  Extra: venda as ma\u00E7\u00E3s coletadas.");
     }
@@ -63,12 +85,12 @@ public class Scene1Manager : MonoBehaviour
     {
         if (!PodeFalarComAvo()) yield break;
         conversaIniciada = true;
-        yield return Falar("Neto: V\u00F3, terminei de colocar as caixas no carro.");
-        yield return Falar("V\u00F3: Muito bem, meu filho!");
-        yield return Falar("Neto: E como a senhora vai viajar?");
-        yield return Falar("V\u00F3: Vou enrolada naquele tapete, em cima do carro!");
-        yield return Falar("Neto: A senhora s\u00F3 pode estar brincando...");
-        yield return Falar("V\u00F3: Anda logo, menino!");
+        yield return Falar("Neto: Pronto, v\u00F3. As caixas j\u00E1 est\u00E3o no carro.");
+        yield return Falar("V\u00F3: At\u00E9 que enfim! J\u00E1 achei que a gente s\u00F3 ia sair amanh\u00E3.");
+        yield return Falar("Neto: A senhora vai mesmo em cima daquele tapete?");
+        yield return Falar("V\u00F3: Vou. J\u00E1 deixei tudo pronto.");
+        yield return Falar("Neto: V\u00F3, isso n\u00E3o vai dar certo...");
+        yield return Falar("V\u00F3: Para de enrolar e vem me ajudar, menino.");
         if (grandma != null) grandma.IrAteCarro();
         else Debug.LogError("Scene1Manager: grandma reference is missing.");
     }
@@ -77,9 +99,7 @@ public class Scene1Manager : MonoBehaviour
 
     private IEnumerator SequenciaDescanso()
     {
-        yield return Falar("Pronto. Agora est\u00E1 tudo preparado para a viagem.");
-        yield return Falar("Estou cansado... o dia foi cheio demais.");
-        yield return Falar("Vou dormir um pouco antes de partir.");
+        yield return Falar("Neto: Pronto, v\u00F3. Vou descansar um pouco antes de pegar a estrada.");
         descansoLiberado = true;
         GameHUD.SetTask("Descanse antes de partir");
         GameHUD.SetTaskDetails("V\u00E1 at\u00E9 a cama e aperte E para dormir.");

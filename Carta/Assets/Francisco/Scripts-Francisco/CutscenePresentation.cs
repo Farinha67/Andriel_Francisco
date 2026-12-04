@@ -27,9 +27,9 @@ public sealed class CutscenePresentation : MonoBehaviour
 
     private static readonly DialogueBeat[] Beats =
     {
-        new DialogueBeat(0.38f, 2.12f, "RÁDIO", "Central, colisão na estrada. Solicito apoio."),
-        new DialogueBeat(2.42f, 5.92f, "NETO", "Vó! O carro parou... O tapete caiu! A senhora está bem?"),
-        new DialogueBeat(6.72f, 9.35f, "RÁDIO", "Equipe a caminho. Aguarde no local.")
+        new DialogueBeat(0.38f, 2.12f, "RÁDIO", "Central, carro capotado na estrada. Preciso de apoio."),
+        new DialogueBeat(2.42f, 5.92f, "NETO", "Vó! O tapete caiu. Você se machucou?"),
+        new DialogueBeat(6.72f, 9.35f, "RÁDIO", "Entendido. A equipe já está a caminho. Fique perto do carro.")
     };
 
     private PlayableDirector director;
@@ -241,7 +241,7 @@ public sealed class CutscenePresentation : MonoBehaviour
         subtitleRect.anchorMax = Vector2.one;
         subtitleRect.offsetMin = new Vector2(30f, 20f);
         subtitleRect.offsetMax = new Vector2(-30f, -51f);
-        subtitle.enableWordWrapping = true;
+        subtitle.textWrappingMode = TextWrappingModes.Normal;
         subtitle.overflowMode = TextOverflowModes.Ellipsis;
         subtitle.maxVisibleCharacters = 0;
 
@@ -282,7 +282,7 @@ public sealed class CutscenePresentation : MonoBehaviour
         text.color = color;
         text.fontStyle = style;
         text.alignment = alignment;
-        text.enableWordWrapping = true;
+        text.textWrappingMode = TextWrappingModes.Normal;
         text.raycastTarget = false;
         return text;
     }

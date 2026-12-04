@@ -103,7 +103,7 @@ public class PickupItem : MonoBehaviour
         heldItem.transform.localPosition = Vector3.zero;
         heldItem.transform.localRotation = Quaternion.identity;
         foreach (Renderer renderer in heldItem.GetComponentsInChildren<Renderer>(true)) renderer.enabled = true;
-        GameHUD.ShowToast("Caixa nas m\u00E3os. Leve-a at\u00E9 o carro.");
+        GameHUD.ShowToast("Caixa na m\u00E3o. Leve-a at\u00E9 o carro.");
         GameHUD.ClearPrompt(this);
     }
 
@@ -123,7 +123,7 @@ public class PickupItem : MonoBehaviour
         heldRb = null;
         heldColliders = null;
         Destroy(crate);
-        GameHUD.ShowToast("Caixa colocada no carro.");
+        GameHUD.ShowToast("Caixa guardada no carro.");
     }
 
     private void OnDisable() { GameHUD.ClearPrompt(this); }

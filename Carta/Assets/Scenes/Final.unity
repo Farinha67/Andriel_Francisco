@@ -1987,8 +1987,9 @@ MonoBehaviour:
   pontoEntradaCarro: {fileID: 1893850772}
   velocidadeCarro: 42
   distanciaCarro: 3
+  walkController: {fileID: 9100000, guid: 4956995e9d412684f9656ec3f94d513f, type: 2}
   nomeCenaInterrogatorio: InterrogatorioFinal
-  duracaoFade: 6
+  duracaoFade: 2.2
   tempoDialogo: 4
 --- !u!4 &1160304182
 Transform:

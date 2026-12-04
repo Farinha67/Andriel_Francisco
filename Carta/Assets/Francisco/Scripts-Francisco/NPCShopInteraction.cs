@@ -61,7 +61,7 @@ public class NPCShopInteraction : MonoBehaviour
         {
             animadorLojista = alvo;
             raizLojista = alvo.transform;
-            GameHUD.SetPrompt(this, "E  -  Conversar com o lojista", 12);
+            GameHUD.SetPrompt(this, "E  -  Falar com o lojista", 12);
             if (Input.GetKeyDown(teclaInteracao) && GameHUD.IsPrimaryPrompt(this)) AbrirLoja();
         }
         else GameHUD.ClearPrompt(this);
@@ -79,7 +79,7 @@ public class NPCShopInteraction : MonoBehaviour
     public void AbrirLoja()
     {
         if (inventario == null) inventario = FindFirstObjectByType<InventoryManager>();
-        if (inventario == null) { GameHUD.ShowToast("A loja n\u00E3o encontrou a sacola do jogador."); return; }
+        if (inventario == null) { GameHUD.ShowToast("Pegue a sacola antes de voltar para vender."); return; }
         lojaAberta = true;
         GameHUD.ClearPrompt(this);
         if (painelLoja != null) painelLoja.SetActive(false);

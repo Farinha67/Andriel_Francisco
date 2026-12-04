@@ -32,6 +32,16 @@ public static class GameEconomy
         PlayerPrefs.SetInt(BalanceKey, balance);
         PlayerPrefs.Save();
     }
+
+    public static bool TrySpendMoney(int amount)
+    {
+        EnsureInitialized(0);
+        if (amount <= 0 || balance < amount) return false;
+        balance -= amount;
+        PlayerPrefs.SetInt(BalanceKey, balance);
+        PlayerPrefs.Save();
+        return true;
+    }
 }
 
 public class InventoryManager : MonoBehaviour
@@ -83,7 +93,7 @@ public class InventoryManager : MonoBehaviour
 
     public string GetResumoInventario()
     {
-        if (itens.Count == 0) return "Sua sacola esta vazia.";
+        if (itens.Count == 0) return "Sua sacola está vazia.";
         StringBuilder texto = new StringBuilder();
         foreach (ItemStack stack in itens)
         {
@@ -98,12 +108,12 @@ public class InventoryManager : MonoBehaviour
     public void VenderTudo()
     {
         int total = CalcularValorTotal();
-        if (total <= 0) { GameHUD.ShowToast("Sua sacola esta vazia."); return; }
+        if (total <= 0) { GameHUD.ShowToast("Sua sacola está vazia."); return; }
         GameEconomy.AddMoney(total);
         itens.Clear();
         AtualizarInterface();
         AtualizarStatusHUD();
-        GameHUD.ShowToast("Venda concluida! Voce recebeu R$ " + total.ToString("N0", CultureInfo.GetCultureInfo("pt-BR")) + ".", 2.6f);
+        GameHUD.ShowToast("Você recebeu R$ " + total.ToString("N0", CultureInfo.GetCultureInfo("pt-BR")) + " pela venda.", 2.6f);
     }
 
     private void AtualizarStatusHUD() { GameHUD.SetCollectionStatus(TotalItens, CalcularValorTotal()); }

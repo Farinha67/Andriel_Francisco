@@ -44,7 +44,7 @@ public class PlayerInteractor : MonoBehaviour
         if (itemMirado == item) return;
         if (itemMirado != null) GameHUD.ClearPrompt(this);
         itemMirado = item;
-        if (itemMirado != null) GameHUD.SetPrompt(this, "E  -  Coletar ma\u00E7\u00E3", 10);
+        if (itemMirado != null) GameHUD.SetPrompt(this, "E  -  Pegar ma\u00E7\u00E3", 10);
     }
 
     private void TentarColetar(WorldItem item)
@@ -52,13 +52,13 @@ public class PlayerInteractor : MonoBehaviour
         if (inventario == null) inventario = FindFirstObjectByType<InventoryManager>();
         if (inventario == null)
         {
-            GameHUD.ShowToast("A sacola n\u00E3o est\u00E1 dispon\u00EDvel nesta cena.");
+            GameHUD.ShowToast("Voc\u00EA precisa da sacola para guardar as ma\u00E7\u00E3s.");
             return;
         }
         if (item == null || item.Dados == null) return;
         string nome = item.Dados.nomeItem;
         inventario.AdicionarItem(item.Dados);
-        GameHUD.ShowToast(nome + " adicionada \u00E0 sacola.");
+        GameHUD.ShowToast(nome + " guardada na sacola.");
         GameHUD.ClearPrompt(this);
         itemMirado = null;
         Destroy(item.gameObject);

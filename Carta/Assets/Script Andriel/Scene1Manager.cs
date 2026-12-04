@@ -5,8 +5,10 @@ using System.Collections;
 public class Scene1Manager : MonoBehaviour
 {
     public static Scene1Manager Instance;
+
     [Header("Grandma and rug")]
     public GrandmaToCar grandma;
+
     [Header("Next scene")]
     public string proximaCena = "DriveGame";
     public float tempoTelaPreta = 5f;
@@ -31,28 +33,154 @@ public class Scene1Manager : MonoBehaviour
     {
         if (SceneManager.GetActiveScene().name == "DriveGame")
         {
-            caixas = 5;
-            conversaLiberada = true;
-            conversaIniciada = true;
-            descansoLiberado = true;
-
-            if (grandma != null)
-            {
-                if (grandma.tapete != null)
-                {
-                    if (grandma.pontoTapete != null)
-                        grandma.tapete.transform.SetPositionAndRotation(grandma.pontoTapete.position, grandma.pontoTapete.rotation);
-                    grandma.tapete.SetActive(true);
-                }
-                grandma.gameObject.SetActive(false);
-            }
-
-            GameHUD.SetTask("Venda as maçãs e siga viagem");
-            GameHUD.SetTaskDetails("Converse com o lojista. Depois, descanse antes de partir.");
+            PrepararEtapaDeDirecao();
             return;
         }
-        GameHUD.SetTask("Leve as caixas at\u00E9 o carro");
-        GameHUD.SetTaskDetails("Caixas: 0/5  -  Extra: venda as ma\u00E7\u00E3s coletadas.");
+
+        GameHUD.SetTask("Leve as caixas até o carro");
+        GameHUD.SetTaskDetails("Caixas: 0/5  -  Extra: venda os parafusos coletados.");
+    }
+
+    private void PrepararEtapaDeDirecao()
+    {
+        foreach (BedInteraction cama in FindObjectsByType<BedInteraction>(FindObjectsSortMode.None))
+            cama.enabled = false;
+        foreach (NPCShopInteraction loja in FindObjectsByType<NPCShopInteraction>(FindObjectsSortMode.None))
+            loja.enabled = false;
+
+        GameObject objetoCarro = GameObject.Find("Free Racing Car Gray Variant");
+        if (objetoCarro != null)
+        {
+            Bounds limitesCarro = ObterLimitesVisuais(objetoCarro.transform, new Vector3(4f, 1.8f, 7f));
+            GarantirColisorDoCarro(objetoCarro, limitesCarro);
+
+            CarController carroDeViagem = objetoCarro.GetComponent<CarController>();
+            if (carroDeViagem == null)
+                carroDeViagem = objetoCarro.AddComponent<CarController>();
+
+            Transform pontoSaida = GarantirPontoDeSaida(objetoCarro.transform, limitesCarro);
+            Transform pontoMotorista = GarantirPontoMotorista(objetoCarro.transform, limitesCarro);
+            carroDeViagem.ConfigurarParaViagem(pontoSaida, pontoMotorista);
+            PosicionarJogadorAoLadoDoCarro(objetoCarro.transform, pontoSaida);
+
+            if (grandma != null && grandma.tapete != null)
+                ColocarTapeteNoCarro(grandma.tapete, objetoCarro.transform);
+        }
+        else
+        {
+            Debug.LogError("DriveGame: o carro Free Racing Car Gray Variant não foi encontrado.");
+            GameHUD.SetTask("O carro não está disponível");
+            GameHUD.SetTaskDetails("Confira o veículo da DriveGame.");
+        }
+
+        if (grandma != null)
+            grandma.gameObject.SetActive(false);
+
+        GameHUD.SetTask("Entre no carro e siga viagem.");
+        GameHUD.SetTaskDetails("F: entrar · W/S: acelerar ou dar ré · A/D: virar · Espaço: frear.");
+    }
+
+    private static Bounds ObterLimitesVisuais(Transform raiz, Vector3 tamanhoPadrao)
+    {
+        Renderer[] renderers = raiz.GetComponentsInChildren<Renderer>(true);
+        if (renderers.Length == 0)
+            return new Bounds(raiz.position, tamanhoPadrao);
+
+        Bounds limites = renderers[0].bounds;
+        for (int i = 1; i < renderers.Length; i++)
+            limites.Encapsulate(renderers[i].bounds);
+        return limites;
+    }
+
+    private static void GarantirColisorDoCarro(GameObject objetoCarro, Bounds limites)
+    {
+        if (objetoCarro.GetComponentInChildren<Collider>(true) != null)
+            return;
+
+        BoxCollider colisor = objetoCarro.AddComponent<BoxCollider>();
+        Vector3 escala = objetoCarro.transform.lossyScale;
+        colisor.center = objetoCarro.transform.InverseTransformPoint(limites.center);
+        colisor.size = new Vector3(
+            limites.size.x / Mathf.Max(0.01f, Mathf.Abs(escala.x)),
+            limites.size.y / Mathf.Max(0.01f, Mathf.Abs(escala.y)),
+            limites.size.z / Mathf.Max(0.01f, Mathf.Abs(escala.z)));
+    }
+
+    private static Transform GarantirPontoMotorista(Transform raizCarro, Bounds limites)
+    {
+        Transform ponto = raizCarro.Find("DriverSeatPoint");
+        if (ponto != null)
+            return ponto;
+
+        GameObject objetoPonto = new GameObject("DriverSeatPoint");
+        ponto = objetoPonto.transform;
+        ponto.SetParent(raizCarro, false);
+
+        Vector3 escala = raizCarro.lossyScale;
+        Vector3 tamanhoLocal = new Vector3(
+            limites.size.x / Mathf.Max(0.01f, Mathf.Abs(escala.x)),
+            limites.size.y / Mathf.Max(0.01f, Mathf.Abs(escala.y)),
+            limites.size.z / Mathf.Max(0.01f, Mathf.Abs(escala.z)));
+        Vector3 centroLocal = raizCarro.InverseTransformPoint(limites.center);
+        float baseLocalY = centroLocal.y - tamanhoLocal.y * 0.5f;
+        ponto.localPosition = new Vector3(
+            -tamanhoLocal.x * 0.14f,
+            baseLocalY + tamanhoLocal.y * 0.82f,
+            centroLocal.z - tamanhoLocal.z * 0.02f);
+        ponto.localRotation = Quaternion.identity;
+        return ponto;
+    }
+
+    private static Transform GarantirPontoDeSaida(Transform raizCarro, Bounds limites)
+    {
+        Transform ponto = raizCarro.Find("PlayerExitPoint");
+        if (ponto == null)
+        {
+            GameObject objetoPonto = new GameObject("PlayerExitPoint");
+            ponto = objetoPonto.transform;
+            ponto.SetParent(raizCarro, false);
+        }
+
+        Vector3 escala = raizCarro.lossyScale;
+        float metadeLarguraLocal = limites.size.x / (2f * Mathf.Max(0.01f, Mathf.Abs(escala.x)));
+        ponto.localPosition = new Vector3(-(metadeLarguraLocal + 0.45f), 0f, 0f);
+        ponto.localRotation = Quaternion.identity;
+        return ponto;
+    }
+
+    private static void PosicionarJogadorAoLadoDoCarro(Transform carro, Transform pontoSaida)
+    {
+        GameObject jogador = GameObject.FindGameObjectWithTag("Player");
+        if (jogador == null)
+            jogador = GameObject.Find("Player");
+        if (jogador == null)
+        {
+            Debug.LogError("DriveGame: o jogador não foi encontrado.");
+            return;
+        }
+
+        CharacterController controlador = jogador.GetComponent<CharacterController>();
+        if (controlador != null)
+            controlador.enabled = false;
+
+        Vector3 direcaoCarro = carro.position - pontoSaida.position;
+        direcaoCarro.y = 0f;
+        Quaternion rotacao = direcaoCarro.sqrMagnitude > 0.01f
+            ? Quaternion.LookRotation(direcaoCarro.normalized)
+            : carro.rotation;
+        jogador.transform.SetPositionAndRotation(pontoSaida.position, rotacao);
+
+        if (controlador != null)
+            controlador.enabled = true;
+    }
+
+    private static void ColocarTapeteNoCarro(GameObject tapete, Transform carro)
+    {
+        if (tapete == null || carro == null)
+            return;
+
+        tapete.SetActive(true);
+        tapete.transform.SetParent(carro, true);
     }
 
     private void OnDestroy() { if (Instance == this) Instance = null; }
@@ -63,13 +191,13 @@ public class Scene1Manager : MonoBehaviour
         caixas = Mathf.Min(caixas + 1, 5);
         if (caixas < 5)
         {
-            GameHUD.SetTask("Leve as caixas at\u00E9 o carro");
-            GameHUD.SetTaskDetails("Caixas: " + caixas + "/5  -  Extra: venda as ma\u00E7\u00E3s coletadas.");
+            GameHUD.SetTask("Leve as caixas até o carro");
+            GameHUD.SetTaskDetails("Caixas: " + caixas + "/5  -  Extra: venda os parafusos coletados.");
         }
         else
         {
             conversaLiberada = true;
-            GameHUD.SetTask("Converse com sua av\u00F3");
+            GameHUD.SetTask("Converse com sua avó");
             GameHUD.SetTaskDetails("Aproxime-se dela e aperte E.");
         }
     }
@@ -85,12 +213,12 @@ public class Scene1Manager : MonoBehaviour
     {
         if (!PodeFalarComAvo()) yield break;
         conversaIniciada = true;
-        yield return Falar("Neto: Pronto, v\u00F3. As caixas j\u00E1 est\u00E3o no carro.");
-        yield return Falar("V\u00F3: At\u00E9 que enfim! J\u00E1 achei que a gente s\u00F3 ia sair amanh\u00E3.");
+        yield return Falar("Neto: Pronto, vó. As caixas já estão no carro.");
+        yield return Falar("Vó: Até que enfim! Já achei que a gente só ia sair amanhã.");
         yield return Falar("Neto: A senhora vai mesmo em cima daquele tapete?");
-        yield return Falar("V\u00F3: Vou. J\u00E1 deixei tudo pronto.");
-        yield return Falar("Neto: V\u00F3, isso n\u00E3o vai dar certo...");
-        yield return Falar("V\u00F3: Para de enrolar e vem me ajudar, menino.");
+        yield return Falar("Vó: Vou. Já deixei tudo pronto.");
+        yield return Falar("Neto: Vó, isso não vai dar certo...");
+        yield return Falar("Vó: Para de enrolar e vem me ajudar, menino.");
         if (grandma != null) grandma.IrAteCarro();
         else Debug.LogError("Scene1Manager: grandma reference is missing.");
     }
@@ -99,10 +227,10 @@ public class Scene1Manager : MonoBehaviour
 
     private IEnumerator SequenciaDescanso()
     {
-        yield return Falar("Neto: Pronto, v\u00F3. Vou descansar um pouco antes de pegar a estrada.");
+        yield return Falar("Neto: Pronto, vó. Vou descansar um pouco antes de pegar a estrada.");
         descansoLiberado = true;
         GameHUD.SetTask("Descanse antes de partir");
-        GameHUD.SetTaskDetails("V\u00E1 at\u00E9 a cama e aperte E para dormir.");
+        GameHUD.SetTaskDetails("Vá até a cama e aperte E para dormir.");
     }
 
     public void IniciarSono()
@@ -133,8 +261,8 @@ public class Scene1Manager : MonoBehaviour
             Debug.LogError("Scene1Manager: next scene '" + proximaCena + "' is not in Build Profiles.");
             dormindo = false;
             GameHUD.SetFade(0f);
-            GameHUD.SetTask("N\u00E3o foi poss\u00EDvel continuar a viagem");
-            GameHUD.SetTaskDetails("Confira a pr\u00F3xima cena no Build Profiles.");
+            GameHUD.SetTask("Não foi possível continuar a viagem");
+            GameHUD.SetTaskDetails("Confira a próxima cena no Build Profiles.");
         }
     }
 }

@@ -29,7 +29,7 @@ public class PickupItem : MonoBehaviour
         if (handPoint != null)
         {
             handPoint.SetParent(transform, false);
-            handPoint.localPosition = new Vector3(0.35f, 0.85f, 0.6f);
+            handPoint.localPosition = new Vector3(0f, 0.68f, 0.52f);
             handPoint.localRotation = Quaternion.identity;
             handPoint.localScale = Vector3.one;
         }

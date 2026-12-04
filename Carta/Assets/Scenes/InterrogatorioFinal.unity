@@ -324,6 +324,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InterrogatorioFinal
   policialPrefab: {fileID: 642909989054810903, guid: a2e2a04d8921316448b92f30ce1d2ed5, type: 3}
   walkController: {fileID: 9100000, guid: 4956995e9d412684f9656ec3f94d513f, type: 2}
+  efeitoSonoroDesconfiada: {fileID: 8300000, guid: a0f30f279a4ac554e967d3893d8c296a, type: 3}
+  efeitoSonoroFalas: {fileID: 8300000, guid: 8fb1e5fc0b542c94f9b4b93ccccd2d1f, type: 3}
 --- !u!114 &2099010002
 MonoBehaviour:
   m_ObjectHideFlags: 0

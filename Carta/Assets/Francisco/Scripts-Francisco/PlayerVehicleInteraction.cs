@@ -25,6 +25,13 @@ public class PlayerVehicleInteraction : MonoBehaviour
     private bool audioWasEnabled;
     private bool controllerWasEnabled;
     private bool mouseLookWasEnabled;
+    private Transform cameraParentOriginal;
+    private Vector3 cameraLocalPositionOriginal;
+    private Quaternion cameraLocalRotationOriginal;
+    private Vector3 cameraLocalScaleOriginal;
+    private bool cameraMovidaParaCarro;
+    private Transform parentOriginalJogador;
+    private SphereCollider colliderPlayerNoCarro;
 
     private void Start()
     {
@@ -32,6 +39,13 @@ public class PlayerVehicleInteraction : MonoBehaviour
         if (playerMovement == null) playerMovement = GetComponent<PlayerMovement>();
         mouseLook = GetComponentInChildren<MouseLook>(true);
         characterController = GetComponent<CharacterController>();
+        colliderPlayerNoCarro = GetComponent<SphereCollider>();
+        if (colliderPlayerNoCarro == null)
+            colliderPlayerNoCarro = gameObject.AddComponent<SphereCollider>();
+        colliderPlayerNoCarro.isTrigger = true;
+        colliderPlayerNoCarro.radius = 0.2f;
+        colliderPlayerNoCarro.center = new Vector3(0f, 0.6f, 0f);
+        colliderPlayerNoCarro.enabled = false;
         if (playerCamera != null) playerAudioListener = playerCamera.GetComponent<AudioListener>();
         if (playerVisual != null)
         {
@@ -88,10 +102,19 @@ public class PlayerVehicleInteraction : MonoBehaviour
     private void EntrarNoCarro(CarController carro)
     {
         carroAtual = carro;
+        parentOriginalJogador = transform.parent;
         GameHUD.ClearPrompt(this);
         if (playerMovement != null) { movementWasEnabled = playerMovement.enabled; playerMovement.enabled = false; }
         if (mouseLook != null) { mouseLookWasEnabled = mouseLook.enabled; mouseLook.enabled = false; }
-        if (playerCamera != null) { cameraWasEnabled = playerCamera.enabled; playerCamera.enabled = false; }
+        if (playerCamera != null)
+        {
+            cameraWasEnabled = playerCamera.enabled;
+            cameraParentOriginal = playerCamera.transform.parent;
+            cameraLocalPositionOriginal = playerCamera.transform.localPosition;
+            cameraLocalRotationOriginal = playerCamera.transform.localRotation;
+            cameraLocalScaleOriginal = playerCamera.transform.localScale;
+            playerCamera.enabled = false;
+        }
         if (playerAudioListener != null) { audioWasEnabled = playerAudioListener.enabled; playerAudioListener.enabled = false; }
         if (characterController != null) { controllerWasEnabled = characterController.enabled; characterController.enabled = false; }
         if (playerVisual != null)
@@ -99,14 +122,55 @@ public class PlayerVehicleInteraction : MonoBehaviour
             if (!visualIsRoot) playerVisual.SetActive(false);
             else SetVisualVisible(false);
         }
+
+        if (playerCamera != null && carro.driverSeatPoint != null)
+        {
+            playerCamera.transform.SetParent(carro.driverSeatPoint, false);
+            playerCamera.transform.localPosition = Vector3.zero;
+            playerCamera.transform.localRotation = Quaternion.identity;
+            Vector3 escalaAssento = carro.driverSeatPoint.lossyScale;
+            playerCamera.transform.localScale = new Vector3(
+                1f / Mathf.Max(0.01f, Mathf.Abs(escalaAssento.x)),
+                1f / Mathf.Max(0.01f, Mathf.Abs(escalaAssento.y)),
+                1f / Mathf.Max(0.01f, Mathf.Abs(escalaAssento.z)));
+            cameraMovidaParaCarro = true;
+        }
+
+        transform.SetParent(carro.transform, true);
+        if (carro.driverSeatPoint != null)
+            transform.SetPositionAndRotation(carro.driverSeatPoint.position, carro.driverSeatPoint.rotation);
+        if (colliderPlayerNoCarro != null)
+            colliderPlayerNoCarro.enabled = true;
+
         carro.AtivarModoDirigir();
+        if (playerCamera != null) playerCamera.enabled = true;
+        if (playerAudioListener != null) playerAudioListener.enabled = true;
     }
 
     public void SairDoCarro()
     {
         if (carroAtual == null || carroAtual.exitPoint == null) return;
-        Transform exit = carroAtual.exitPoint;
+
+        CarController carroSaindo = carroAtual;
+        Transform exit = carroSaindo.exitPoint;
+        if (playerCamera != null) playerCamera.enabled = false;
+        if (playerAudioListener != null) playerAudioListener.enabled = false;
+        carroSaindo.DesativarModoDirigir();
+        if (colliderPlayerNoCarro != null)
+            colliderPlayerNoCarro.enabled = false;
+        transform.SetParent(parentOriginalJogador, true);
+        parentOriginalJogador = null;
         transform.SetPositionAndRotation(exit.position, exit.rotation);
+
+        if (playerCamera != null && cameraMovidaParaCarro)
+        {
+            playerCamera.transform.SetParent(cameraParentOriginal, false);
+            playerCamera.transform.localPosition = cameraLocalPositionOriginal;
+            playerCamera.transform.localRotation = cameraLocalRotationOriginal;
+            playerCamera.transform.localScale = cameraLocalScaleOriginal;
+            cameraMovidaParaCarro = false;
+        }
+
         if (playerVisual != null)
         {
             if (!visualIsRoot) playerVisual.SetActive(true);
@@ -117,7 +181,6 @@ public class PlayerVehicleInteraction : MonoBehaviour
         if (mouseLook != null) mouseLook.enabled = mouseLookWasEnabled;
         if (playerCamera != null) playerCamera.enabled = cameraWasEnabled;
         if (playerAudioListener != null) playerAudioListener.enabled = audioWasEnabled;
-        carroAtual.DesativarModoDirigir();
         carroAtual = null;
     }
 

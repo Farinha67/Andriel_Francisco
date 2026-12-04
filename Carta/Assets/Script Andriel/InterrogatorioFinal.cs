@@ -21,6 +21,8 @@ public sealed class InterrogatorioFinal : MonoBehaviour
 
     [SerializeField] private GameObject policialPrefab;
     [SerializeField] private RuntimeAnimatorController walkController;
+    [SerializeField] private AudioClip efeitoSonoroDesconfiada;
+    [SerializeField] private AudioClip efeitoSonoroFalas;
 
     private readonly Question[] questions =
     {
@@ -83,6 +85,7 @@ public sealed class InterrogatorioFinal : MonoBehaviour
     private int reputation = 100;
     private float officerTrust = 52f;
     private int balance;
+    private AudioSource audioEfeitos;
 
     private void Awake()
     {
@@ -90,6 +93,10 @@ public sealed class InterrogatorioFinal : MonoBehaviour
         if (playerCamera == null) playerCamera = Camera.main;
         GameEconomy.EnsureInitialized(0);
         balance = GameEconomy.Balance;
+        audioEfeitos = GetComponent<AudioSource>();
+        if (audioEfeitos == null) audioEfeitos = gameObject.AddComponent<AudioSource>();
+        audioEfeitos.playOnAwake = false;
+        audioEfeitos.spatialBlend = 0f;
         GameHUD.SetFade(0f);
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
@@ -119,9 +126,9 @@ public sealed class InterrogatorioFinal : MonoBehaviour
             return;
         }
         Transform cameraTransform = playerCamera.transform;
-        cameraTransform.position = new Vector3(0f, 1.42f, -2.35f);
+        cameraTransform.position = new Vector3(0f, 1.42f, -1.95f);
         cameraTransform.rotation = Quaternion.Euler(7f, 0f, 0f);
-        playerCamera.fieldOfView = 54f;
+        playerCamera.fieldOfView = 52f;
         playerCamera.nearClipPlane = 0.08f;
         playerCamera.farClipPlane = 120f;
     }
@@ -137,15 +144,15 @@ public sealed class InterrogatorioFinal : MonoBehaviour
     private void BuildRoom()
     {
         roomRoot = new GameObject("Sala de interrogatorio").transform;
-        Material wall = MakeMaterial(new Color(0.16f, 0.19f, 0.21f));
-        Material wallTrim = MakeMaterial(new Color(0.25f, 0.28f, 0.29f));
-        Material floor = MakeMaterial(new Color(0.09f, 0.12f, 0.14f));
-        Material deskWood = MakeMaterial(new Color(0.22f, 0.14f, 0.09f));
-        Material deskEdge = MakeMaterial(new Color(0.40f, 0.27f, 0.15f));
-        Material glass = MakeMaterial(new Color(0.06f, 0.10f, 0.12f));
-        Material metal = MakeMaterial(new Color(0.28f, 0.32f, 0.33f), 0.65f);
+        Material wall = MakeMaterial(new Color(0.13f, 0.20f, 0.23f));
+        Material wallTrim = MakeMaterial(new Color(0.24f, 0.38f, 0.36f));
+        Material floor = MakeMaterial(new Color(0.085f, 0.115f, 0.15f));
+        Material deskWood = MakeMaterial(new Color(0.29f, 0.18f, 0.12f));
+        Material deskEdge = MakeMaterial(new Color(0.66f, 0.41f, 0.21f));
+        Material glass = MakeMaterial(new Color(0.055f, 0.14f, 0.17f));
+        Material metal = MakeMaterial(new Color(0.34f, 0.43f, 0.46f), 0.58f);
         Material uniform = MakeMaterial(new Color(0.055f, 0.11f, 0.16f));
-        Material folder = MakeMaterial(new Color(0.41f, 0.16f, 0.12f));
+        Material folder = MakeMaterial(new Color(0.55f, 0.22f, 0.14f));
         Material skin = MakeMaterial(new Color(0.62f, 0.43f, 0.32f));
         Material warm = MakeMaterial(new Color(0.94f, 0.67f, 0.36f), 0f, true);
 
@@ -209,10 +216,10 @@ public sealed class InterrogatorioFinal : MonoBehaviour
             officerRoot = CreateFallbackOfficer(uniform, skin, deskEdge);
         }
 
-        CreateShape(PrimitiveType.Capsule, "Player left forearm", new Vector3(-0.47f, 0.93f, 0.16f), new Vector3(0.16f, 0.27f, 0.13f), skin, roomRoot, new Vector3(90f, 0f, 0f));
-        CreateShape(PrimitiveType.Capsule, "Player right forearm", new Vector3(0.47f, 0.93f, 0.16f), new Vector3(0.16f, 0.27f, 0.13f), skin, roomRoot, new Vector3(90f, 0f, 0f));
-        CreateShape(PrimitiveType.Sphere, "Player left hand", new Vector3(-0.43f, 0.94f, 0.42f), new Vector3(0.24f, 0.11f, 0.22f), skin, roomRoot);
-        CreateShape(PrimitiveType.Sphere, "Player right hand", new Vector3(0.43f, 0.94f, 0.42f), new Vector3(0.24f, 0.11f, 0.22f), skin, roomRoot);
+        CreateShape(PrimitiveType.Capsule, "Player left forearm", new Vector3(-0.46f, 0.96f, -0.25f), new Vector3(0.105f, 0.40f, 0.105f), skin, roomRoot, new Vector3(90f, 0f, 0f));
+        CreateShape(PrimitiveType.Capsule, "Player right forearm", new Vector3(0.46f, 0.96f, -0.25f), new Vector3(0.105f, 0.40f, 0.105f), skin, roomRoot, new Vector3(90f, 0f, 0f));
+        CreateShape(PrimitiveType.Sphere, "Player left hand", new Vector3(-0.43f, 0.965f, 0.17f), new Vector3(0.145f, 0.065f, 0.17f), skin, roomRoot);
+        CreateShape(PrimitiveType.Sphere, "Player right hand", new Vector3(0.43f, 0.965f, 0.17f), new Vector3(0.145f, 0.065f, 0.17f), skin, roomRoot);
         CreateShape(PrimitiveType.Cube, "Door", new Vector3(4.84f, 1.34f, 3.8f), new Vector3(0.08f, 2.65f, 1.25f), wallTrim, roomRoot);
         CreateShape(PrimitiveType.Sphere, "Door handle", new Vector3(4.76f, 1.29f, 3.45f), new Vector3(0.09f, 0.09f, 0.09f), metal, roomRoot);
 
@@ -222,16 +229,16 @@ public sealed class InterrogatorioFinal : MonoBehaviour
         overhead.type = LightType.Spot;
         overhead.spotAngle = 72f;
         overhead.innerSpotAngle = 48f;
-        overhead.color = new Color(0.73f, 0.81f, 0.86f);
+        overhead.color = new Color(0.70f, 0.82f, 0.90f);
         overhead.intensity = 2.1f;
         overhead.range = 8f;
         overhead.shadows = LightShadows.Soft;
         overhead.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
 
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(0.18f, 0.20f, 0.22f);
+        RenderSettings.ambientLight = new Color(0.20f, 0.23f, 0.26f);
         RenderSettings.fog = true;
-        RenderSettings.fogColor = new Color(0.12f, 0.15f, 0.17f);
+        RenderSettings.fogColor = new Color(0.10f, 0.14f, 0.17f);
         RenderSettings.fogMode = FogMode.Linear;
         RenderSettings.fogStartDistance = 10f;
         RenderSettings.fogEndDistance = 25f;
@@ -295,50 +302,50 @@ public sealed class InterrogatorioFinal : MonoBehaviour
         Stretch(shade.rectTransform);
         shade.raycastTarget = false;
 
-        GameObject titlePanel = CreatePanel(root, "Case Header", new Color(0.035f, 0.055f, 0.064f, 0.9f), new Vector2(0f, 1f), new Vector2(0.46f, 1f), new Vector2(0f, 1f), new Vector2(0f, 94f), new Vector2(34f, -24f));
+        GameObject titlePanel = CreatePanel(root, "Case Header", new Color(0.055f, 0.105f, 0.09f, 0.96f), new Vector2(0f, 1f), new Vector2(0.46f, 1f), new Vector2(0f, 1f), new Vector2(0f, 82f), new Vector2(30f, -22f));
         CreateAccent(titlePanel.transform, new Color(0.85f, 0.64f, 0.35f), true);
-        caseTitle = CreateText(titlePanel.transform, "Case Title", "DELEGACIA  /  SALA 02", 20f, new Color(0.94f, 0.86f, 0.68f), FontStyles.Bold, TextAlignmentOptions.Left);
+        caseTitle = CreateText(titlePanel.transform, "Case Title", "Delegacia · sala 02", 18f, new Color(0.94f, 0.86f, 0.68f), FontStyles.Bold, TextAlignmentOptions.Left);
         StretchWithPadding(caseTitle.rectTransform, new Vector2(28f, 0f), new Vector2(-20f, 0f));
 
-        GameObject statsPanel = CreatePanel(root, "Trust and Reputation", new Color(0.035f, 0.055f, 0.064f, 0.9f), new Vector2(0.47f, 1f), new Vector2(0.83f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, 94f), new Vector2(0f, -24f));
+        GameObject statsPanel = CreatePanel(root, "Trust and Reputation", new Color(0.055f, 0.105f, 0.09f, 0.96f), new Vector2(0.47f, 1f), new Vector2(0.83f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, 82f), new Vector2(0f, -22f));
         RectTransform statsRect = statsPanel.GetComponent<RectTransform>();
         statsRect.sizeDelta = new Vector2(-20f, statsRect.sizeDelta.y);
-        trustText = CreateText(statsPanel.transform, "Trust Label", "CONFIANÇA DO OFICIAL  52%", 16f, new Color(0.82f, 0.88f, 0.88f), FontStyles.Bold, TextAlignmentOptions.Left);
+        trustText = CreateText(statsPanel.transform, "Trust Label", "Confiança do oficial · 52%", 15f, new Color(0.87f, 0.89f, 0.84f), FontStyles.Bold, TextAlignmentOptions.Left);
         trustText.rectTransform.anchorMin = new Vector2(0f, 0.5f);
         trustText.rectTransform.anchorMax = Vector2.one;
         trustText.rectTransform.offsetMin = new Vector2(22f, 18f);
         trustText.rectTransform.offsetMax = new Vector2(-18f, -8f);
-        trustFill = CreateMeter(statsPanel.transform, "Trust Meter", 0.5f, 9f, new Color(0.28f, 0.66f, 0.62f));
-        reputationText = CreateText(statsPanel.transform, "Reputation Label", "REPUTAÇÃO  100%", 16f, new Color(0.82f, 0.88f, 0.88f), FontStyles.Bold, TextAlignmentOptions.Left);
+        trustFill = CreateMeter(statsPanel.transform, "Trust Meter", 0.5f, 7f, new Color(0.57f, 0.68f, 0.53f));
+        reputationText = CreateText(statsPanel.transform, "Reputation Label", "Reputação · 100%", 15f, new Color(0.87f, 0.89f, 0.84f), FontStyles.Bold, TextAlignmentOptions.Left);
         reputationText.rectTransform.anchorMin = Vector2.zero;
         reputationText.rectTransform.anchorMax = new Vector2(1f, 0.5f);
         reputationText.rectTransform.offsetMin = new Vector2(22f, 16f);
         reputationText.rectTransform.offsetMax = new Vector2(-18f, -4f);
-        reputationFill = CreateMeter(statsPanel.transform, "Reputation Meter", 0f, 8f, new Color(0.83f, 0.61f, 0.32f));
+        reputationFill = CreateMeter(statsPanel.transform, "Reputation Meter", 0f, 7f, new Color(0.84f, 0.68f, 0.39f));
 
-        GameObject wallet = CreatePanel(root, "Saved Money", new Color(0.035f, 0.055f, 0.064f, 0.9f), Vector2.one, Vector2.one, Vector2.one, new Vector2(250f, 94f), new Vector2(-34f, -24f));
-        CreateAccent(wallet.transform, new Color(0.28f, 0.66f, 0.62f), false);
-        balanceText = CreateText(wallet.transform, "Balance", "SALDO  R$ 0", 20f, Color.white, FontStyles.Bold, TextAlignmentOptions.Center);
+        GameObject wallet = CreatePanel(root, "Saved Money", new Color(0.055f, 0.105f, 0.09f, 0.96f), Vector2.one, Vector2.one, Vector2.one, new Vector2(250f, 82f), new Vector2(-30f, -22f));
+        CreateAccent(wallet.transform, new Color(0.84f, 0.68f, 0.39f), false);
+        balanceText = CreateText(wallet.transform, "Balance", "Saldo · R$ 0", 18f, new Color(0.96f, 0.93f, 0.84f), FontStyles.Bold, TextAlignmentOptions.Center);
         StretchWithPadding(balanceText.rectTransform, new Vector2(12f, 0f), new Vector2(-12f, 0f));
 
-        GameObject dialoguePanel = CreatePanel(root, "Interview Card", new Color(0.025f, 0.039f, 0.048f, 0.96f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(1220f, 426f), new Vector2(0f, 38f));
+        GameObject dialoguePanel = CreatePanel(root, "Interview Card", new Color(0.035f, 0.067f, 0.057f, 0.97f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(1160f, 354f), new Vector2(0f, 28f));
         CreateAccent(dialoguePanel.transform, new Color(0.85f, 0.64f, 0.35f), true);
-        speakerText = CreateText(dialoguePanel.transform, "Speaker", "OFICIAL", 16f, new Color(0.91f, 0.71f, 0.43f), FontStyles.Bold, TextAlignmentOptions.Left);
+        speakerText = CreateText(dialoguePanel.transform, "Speaker", "Oficial", 14f, new Color(0.91f, 0.71f, 0.43f), FontStyles.Bold, TextAlignmentOptions.Left);
         speakerText.rectTransform.anchorMin = new Vector2(0f, 1f);
         speakerText.rectTransform.anchorMax = Vector2.one;
         speakerText.rectTransform.pivot = new Vector2(0f, 1f);
-        speakerText.rectTransform.anchoredPosition = new Vector2(30f, -19f);
-        speakerText.rectTransform.sizeDelta = new Vector2(-58f, 26f);
+        speakerText.rectTransform.anchoredPosition = new Vector2(28f, -16f);
+        speakerText.rectTransform.sizeDelta = new Vector2(-54f, 23f);
 
-        bodyText = CreateText(dialoguePanel.transform, "Question Text", "", 24f, new Color(0.94f, 0.95f, 0.92f), FontStyles.Normal, TextAlignmentOptions.TopLeft);
+        bodyText = CreateText(dialoguePanel.transform, "Question Text", "", 22f, new Color(0.94f, 0.95f, 0.92f), FontStyles.Normal, TextAlignmentOptions.TopLeft);
         bodyText.rectTransform.anchorMin = new Vector2(0f, 1f);
         bodyText.rectTransform.anchorMax = Vector2.one;
         bodyText.rectTransform.pivot = new Vector2(0f, 1f);
-        bodyText.rectTransform.anchoredPosition = new Vector2(30f, -52f);
-        bodyText.rectTransform.sizeDelta = new Vector2(-58f, 83f);
+        bodyText.rectTransform.anchoredPosition = new Vector2(28f, -44f);
+        bodyText.rectTransform.sizeDelta = new Vector2(-54f, 72f);
         bodyText.enableAutoSizing = true;
-        bodyText.fontSizeMin = 19f;
-        bodyText.fontSizeMax = 24f;
+        bodyText.fontSizeMin = 18f;
+        bodyText.fontSizeMax = 22f;
         bodyText.textWrappingMode = TextWrappingModes.Normal;
 
         optionsRoot = new GameObject("Answer Choices", typeof(RectTransform)).transform;
@@ -346,15 +353,15 @@ public sealed class InterrogatorioFinal : MonoBehaviour
         RectTransform optionRect = optionsRoot.GetComponent<RectTransform>();
         optionRect.anchorMin = Vector2.zero;
         optionRect.anchorMax = Vector2.one;
-        optionRect.offsetMin = new Vector2(30f, 18f);
-        optionRect.offsetMax = new Vector2(-30f, -151f);
+        optionRect.offsetMin = new Vector2(28f, 20f);
+        optionRect.offsetMax = new Vector2(-28f, -136f);
 
-        TextMeshProUGUI hint = CreateText(dialoguePanel.transform, "Input Hint", "ESCOLHA COM O MOUSE OU USE 1, 2 OU 3", 12f, new Color(0.62f, 0.69f, 0.71f), FontStyles.Bold, TextAlignmentOptions.Right);
+        TextMeshProUGUI hint = CreateText(dialoguePanel.transform, "Input Hint", "Escolha com o mouse ou use 1, 2 ou 3.", 11f, new Color(0.72f, 0.73f, 0.66f), FontStyles.Normal, TextAlignmentOptions.Right);
         hint.rectTransform.anchorMin = Vector2.zero;
         hint.rectTransform.anchorMax = new Vector2(1f, 0f);
         hint.rectTransform.pivot = new Vector2(1f, 0f);
-        hint.rectTransform.anchoredPosition = new Vector2(-30f, 7f);
-        hint.rectTransform.sizeDelta = new Vector2(-60f, 20f);
+        hint.rectTransform.anchoredPosition = new Vector2(-28f, 5f);
+        hint.rectTransform.sizeDelta = new Vector2(-56f, 18f);
         RefreshMeters();
     }
 
@@ -376,8 +383,8 @@ public sealed class InterrogatorioFinal : MonoBehaviour
     private void ShowDefenseChoice()
     {
         currentScreen = Screen.DefenseChoice;
-        caseTitle.text = "SALA DE INTERROGATÓRIO  ·  CASO 01";
-        speakerText.text = "OFICIAL";
+        caseTitle.text = "Sala de interrogatório · caso 01";
+        speakerText.text = "Oficial";
         bodyText.text = "Você pode responder sozinho ou contratar uma advogada por R$ 100.";
         string lawyerLabel = balance >= 100 ? "Contratar a advogada  ·  R$ 100" : "Contratar a advogada  ·  sem saldo";
         ShowChoices("Aceitar a detenção", lawyerLabel);
@@ -387,9 +394,10 @@ public sealed class InterrogatorioFinal : MonoBehaviour
     private void ShowQuestion()
     {
         currentScreen = Screen.Question;
+        TocarEfeito(efeitoSonoroFalas);
         Question question = questions[questionIndex];
-        caseTitle.text = "DELEGACIA  /  DEPOIMENTO  " + (questionIndex + 1).ToString("00") + " DE " + questions.Length.ToString("00");
-        speakerText.text = hiredLawyer ? "ADVOGADA" : "OFICIAL";
+        caseTitle.text = "Depoimento · pergunta " + (questionIndex + 1) + " de " + questions.Length;
+        speakerText.text = hiredLawyer ? "Advogada" : "Oficial";
         bodyText.text = question.text;
         ShowChoices(question.choices);
     }
@@ -397,20 +405,20 @@ public sealed class InterrogatorioFinal : MonoBehaviour
     private void ShowChoices(params string[] choices)
     {
         ClearChoices();
-        float buttonHeight = choices.Length == 3 ? 68f : 78f;
-        float gap = choices.Length == 3 ? 8f : 10f;
+        float buttonHeight = choices.Length == 3 ? 56f : 64f;
+        float gap = choices.Length == 3 ? 7f : 9f;
         for (int i = 0; i < choices.Length; i++)
         {
             int option = i;
-            GameObject buttonObject = CreatePanel(optionsRoot, "Choice " + (i + 1), new Color(0.075f, 0.105f, 0.116f, 1f), new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, buttonHeight), new Vector2(0f, -i * (buttonHeight + gap)));
+            GameObject buttonObject = CreatePanel(optionsRoot, "Choice " + (i + 1), new Color(0.10f, 0.15f, 0.12f, 1f), new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f), new Vector2(0f, buttonHeight), new Vector2(0f, -i * (buttonHeight + gap)));
             Image image = buttonObject.GetComponent<Image>();
             image.raycastTarget = true;
             Button button = buttonObject.AddComponent<Button>();
             button.targetGraphic = image;
             ColorBlock colors = button.colors;
-            colors.normalColor = new Color(0.075f, 0.105f, 0.116f, 1f);
-            colors.highlightedColor = new Color(0.16f, 0.24f, 0.25f, 1f);
-            colors.pressedColor = new Color(0.21f, 0.30f, 0.29f, 1f);
+            colors.normalColor = new Color(0.10f, 0.15f, 0.12f, 1f);
+            colors.highlightedColor = new Color(0.18f, 0.24f, 0.18f, 1f);
+            colors.pressedColor = new Color(0.24f, 0.29f, 0.20f, 1f);
             colors.selectedColor = colors.highlightedColor;
             colors.fadeDuration = 0.14f;
             button.colors = colors;
@@ -446,8 +454,8 @@ public sealed class InterrogatorioFinal : MonoBehaviour
             if (balance < 100 || !GameEconomy.TrySpendMoney(100))
             {
                 balance = GameEconomy.Balance;
-                caseTitle.text = "SALDO INSUFICIENTE";
-                speakerText.text = "ADVOGADA";
+                caseTitle.text = "Saldo insuficiente";
+                speakerText.text = "Advogada";
                 bodyText.text = "A advogada cobra R$ 100. Você tem R$ " + balance.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("pt-BR")) + ".";
                 ShowChoices("Voltar às opções");
                 currentScreen = Screen.AnswerFeedback;
@@ -456,7 +464,7 @@ public sealed class InterrogatorioFinal : MonoBehaviour
             }
             hiredLawyer = true;
             balance = GameEconomy.Balance;
-            speakerText.text = "ADVOGADA";
+            speakerText.text = "Advogada";
             bodyText.text = "Certo. Deixa que eu cuido da defesa. Conte o que aconteceu.";
             ShowChoices("Começar o depoimento");
             currentScreen = Screen.AnswerFeedback;
@@ -493,15 +501,16 @@ public sealed class InterrogatorioFinal : MonoBehaviour
         if (option == question.correctIndex)
         {
             officerTrust = Mathf.Min(100f, officerTrust + 18f);
-            speakerText.text = "OFICIAL";
+            speakerText.text = "Oficial";
             bodyText.text = question.explanation;
         }
         else
         {
             madeMistake = true;
+            TocarEfeito(efeitoSonoroDesconfiada);
             officerTrust = Mathf.Max(0f, officerTrust - 32f);
             reputation = Mathf.Max(0, reputation - 35);
-            speakerText.text = "OFICIAL";
+            speakerText.text = "Oficial";
             bodyText.text = "Essa resposta não bate com o que você contou. O oficial desconfia mais.";
         }
         currentScreen = Screen.AnswerFeedback;
@@ -512,8 +521,8 @@ public sealed class InterrogatorioFinal : MonoBehaviour
     private void ShowReleasedEnding()
     {
         currentScreen = Screen.Ending;
-        caseTitle.text = "DEPOIMENTO CONCLUÍDO";
-        speakerText.text = "OFICIAL";
+        caseTitle.text = "Depoimento concluído";
+        speakerText.text = "Oficial";
         bodyText.text = "Sua versão bate com o que foi apurado. Você está livre.";
         ClearChoices();
         AddEndingButton("Voltar ao menu");
@@ -524,8 +533,8 @@ public sealed class InterrogatorioFinal : MonoBehaviour
     private void ShowArrestedEnding(bool noDefense)
     {
         currentScreen = Screen.Ending;
-        caseTitle.text = "DEPOIMENTO CONCLUÍDO";
-        speakerText.text = "OFICIAL";
+        caseTitle.text = "Depoimento concluído";
+        speakerText.text = "Oficial";
         bodyText.text = noDefense
             ? "Sem advogado, você vai ficar detido enquanto o caso é investigado."
             : "Sua versão não bate com o resto do depoimento. Você ficará detido enquanto investigamos.";
@@ -540,13 +549,21 @@ public sealed class InterrogatorioFinal : MonoBehaviour
     {
         if (jailBars != null || playerCamera == null) return;
         jailBars = new GameObject("Grades da cela");
-        Vector3 cameraPosition = playerCamera.transform.position;
-        float[] xPositions = { -1.65f, -0.83f, 0f, 0.83f, 1.65f };
-        Material barsMaterial = MakeMaterial(new Color(0.19f, 0.23f, 0.25f), 0.82f);
+        Transform cameraTransform = playerCamera.transform;
+        Vector3 gatePosition = cameraTransform.position;
+        Quaternion gateRotation = Quaternion.Euler(0f, cameraTransform.eulerAngles.y, 0f);
+        float[] xPositions = { -0.95f, -0.34f, 0.34f, 0.95f };
+        Material barsMaterial = MakeMaterial(new Color(0.28f, 0.40f, 0.44f), 0.58f);
         for (int i = 0; i < xPositions.Length; i++)
-            CreateShape(PrimitiveType.Cylinder, "Bar " + (i + 1), cameraPosition + new Vector3(xPositions[i], 0.05f, 1.05f), new Vector3(0.055f, 1.7f, 0.055f), barsMaterial, jailBars.transform);
-        CreateShape(PrimitiveType.Cube, "Upper crossbar", cameraPosition + new Vector3(0f, 1.55f, 1.05f), new Vector3(3.55f, 0.09f, 0.09f), barsMaterial, jailBars.transform);
-        CreateShape(PrimitiveType.Cube, "Lower crossbar", cameraPosition + new Vector3(0f, -1.45f, 1.05f), new Vector3(3.55f, 0.09f, 0.09f), barsMaterial, jailBars.transform);
+            CreateShape(PrimitiveType.Cylinder, "Bar " + (i + 1), gatePosition + gateRotation * new Vector3(xPositions[i], 0f, 1.35f), new Vector3(0.035f, 0.55f, 0.035f), barsMaterial, jailBars.transform, gateRotation.eulerAngles);
+        CreateShape(PrimitiveType.Cube, "Upper crossbar", gatePosition + gateRotation * new Vector3(0f, 0.55f, 1.35f), new Vector3(2.1f, 0.035f, 0.035f), barsMaterial, jailBars.transform, gateRotation.eulerAngles);
+        CreateShape(PrimitiveType.Cube, "Lower crossbar", gatePosition + gateRotation * new Vector3(0f, -0.55f, 1.35f), new Vector3(2.1f, 0.035f, 0.035f), barsMaterial, jailBars.transform, gateRotation.eulerAngles);
+    }
+
+    private void TocarEfeito(AudioClip clip)
+    {
+        if (clip != null && audioEfeitos != null)
+            audioEfeitos.PlayOneShot(clip, 0.8f);
     }
 
     private void AddEndingButton(string label)
@@ -637,12 +654,12 @@ public sealed class InterrogatorioFinal : MonoBehaviour
     private void RefreshMeters()
     {
         if (trustText == null) return;
-        trustText.text = "CONFIANÇA DO OFICIAL  " + Mathf.RoundToInt(officerTrust) + "%";
-        reputationText.text = "REPUTAÇÃO  " + reputation + "%";
+        trustText.text = "Confiança do oficial · " + Mathf.RoundToInt(officerTrust) + "%";
+        reputationText.text = "Reputação · " + reputation + "%";
         trustFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(officerTrust / 100f), 1f);
         reputationFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(reputation / 100f), 1f);
         if (balanceText != null)
-            balanceText.text = "SALDO  R$ " + GameEconomy.Balance.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"));
+            balanceText.text = "Saldo · R$ " + GameEconomy.Balance.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("pt-BR"));
     }
 
     private void OnDestroy()

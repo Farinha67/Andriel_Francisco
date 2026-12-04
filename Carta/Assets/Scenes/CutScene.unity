@@ -440,7 +440,9 @@ MonoBehaviour:
   angularDrag: 2
   cameraCarro: {fileID: 0}
   exitPoint: {fileID: 1127793724}
+  driverSeatPoint: {fileID: 0}
   audioMotor: {fileID: 33315079}
+  somMotor: {fileID: 0}
   debugar: 1
 --- !u!64 &33315081
 MeshCollider:
@@ -939,7 +941,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 238, y: -122}
+  m_AnchoredPosition: {x: 148, y: -122}
   m_SizeDelta: {x: -56, y: -28}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &479312042
@@ -989,8 +991,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 40
-  m_fontSizeBase: 40
+  m_fontSize: 36.68
+  m_fontSizeBase: 36.68
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1975,6 +1977,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d58e2b56f4e4ca5b3f1349a7d20d145, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CutscenePresentation
+  efeitoSonoroFalas: {fileID: 8300000, guid: 8fb1e5fc0b542c94f9b4b93ccccd2d1f, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

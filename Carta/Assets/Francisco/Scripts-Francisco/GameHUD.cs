@@ -51,6 +51,8 @@ public sealed class GameHUD : MonoBehaviour
     private TextMeshProUGUI shopSellLabel;
     private Button shopSellButton;
     private Image fadeImage;
+    private AudioSource dialogueAudio;
+    private AudioClip dialogueSound;
 
     private InventoryManager shopInventory;
     private string primaryTask = "Explore a cena e siga os objetivos.";
@@ -143,16 +145,16 @@ public sealed class GameHUD : MonoBehaviour
 
         primaryTask = "Explore a cena e siga os objetivos.";
         secondaryTask = "";
-        showCollectionSummary = next.name == "Principal cena" || next.name == "DriveGame";
+        showCollectionSummary = next.name == "Principal cena";
         if (next.name == "Principal cena")
         {
             primaryTask = "Leve as caixas até o carro.";
-            secondaryTask = "Extra: colha maçãs e venda na loja.";
+            secondaryTask = "Extra: recolha parafusos e venda na loja.";
         }
         else if (next.name == "DriveGame")
         {
-            primaryTask = "Venda as maçãs e siga viagem.";
-            secondaryTask = "Fale com o lojista e descanse antes de partir.";
+            primaryTask = "Entre no carro e siga viagem.";
+            secondaryTask = "F: entrar · W/S: acelerar ou dar ré · A/D: virar · Espaço: frear.";
         }
 
         if (taskText != null)
@@ -166,7 +168,7 @@ public sealed class GameHUD : MonoBehaviour
     private void ApplySceneVisibility(Scene scene)
     {
         gameplayScene = scene.name != "Menu" && scene.name != "CutScene" && scene.name != "InterrogatorioFinal";
-        showCollectionSummary = scene.name == "Principal cena" || scene.name == "DriveGame";
+        showCollectionSummary = scene.name == "Principal cena";
         if (walletPanel != null)
             walletPanel.SetActive(gameplayScene && !paused);
         if (tasksPanel != null)
@@ -198,39 +200,39 @@ public sealed class GameHUD : MonoBehaviour
 
         RectTransform root = canvasObject.GetComponent<RectTransform>();
 
-        walletPanel = CreatePanel(root, "Wallet", Forest, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(286f, 92f), new Vector2(-34f, -32f));
+        walletPanel = CreatePanel(root, "Wallet", Forest, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(250f, 78f), new Vector2(-30f, -26f));
         AddAccent(walletPanel.transform, "Accent", Gold, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(5f, 0f), new Vector2(0f, 0f));
-        AddText(walletPanel.transform, "WalletTitle", "CARTEIRA", 17f, Gold, FontStyles.Bold, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(0f, -15f), new Vector2(-38f, 28f));
-        walletValue = AddText(walletPanel.transform, "WalletValue", "R$ 0", 30f, Cream, FontStyles.Bold, TextAlignmentOptions.BottomLeft, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(22f, 13f), new Vector2(-42f, 39f));
+        AddText(walletPanel.transform, "WalletTitle", "Carteira", 15f, Gold, FontStyles.Bold, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(0f, -12f), new Vector2(-34f, 24f));
+        walletValue = AddText(walletPanel.transform, "WalletValue", "R$ 0", 26f, Cream, FontStyles.Bold, TextAlignmentOptions.BottomLeft, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(20f, 10f), new Vector2(-38f, 34f));
 
-        tasksPanel = CreatePanel(root, "Tasks", Forest, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(480f, 156f), new Vector2(34f, -32f));
+        tasksPanel = CreatePanel(root, "Tasks", Forest, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(430f, 136f), new Vector2(30f, -26f));
         tasksRect = tasksPanel.GetComponent<RectTransform>();
         AddAccent(tasksPanel.transform, "Accent", Gold, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(5f, 0f), new Vector2(0f, 0f));
-        AddText(tasksPanel.transform, "TasksTitle", "TAREFAS   ·   TAB", 17f, Gold, FontStyles.Bold, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(24f, -15f), new Vector2(-44f, 28f));
+        AddText(tasksPanel.transform, "TasksTitle", "Tarefas · Tab", 15f, Gold, FontStyles.Bold, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(22f, -12f), new Vector2(-40f, 24f));
         taskBody = new GameObject("TaskBody", typeof(RectTransform));
         taskBody.transform.SetParent(tasksPanel.transform, false);
         RectTransform taskBodyRect = taskBody.GetComponent<RectTransform>();
         taskBodyRect.anchorMin = new Vector2(0f, 0f);
         taskBodyRect.anchorMax = new Vector2(1f, 1f);
-        taskBodyRect.offsetMin = new Vector2(24f, 12f);
-        taskBodyRect.offsetMax = new Vector2(-20f, -48f);
-        taskText = AddText(taskBody.transform, "CurrentTask", primaryTask, 21f, Cream, FontStyles.Bold, TextAlignmentOptions.TopLeft, new Vector2(0f, 0.48f), new Vector2(1f, 1f), new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
-        taskDetails = AddText(taskBody.transform, "TaskDetails", secondaryTask, 16f, Muted, FontStyles.Normal, TextAlignmentOptions.BottomLeft, new Vector2(0f, 0f), new Vector2(1f, 0.46f), new Vector2(0f, 0f), Vector2.zero, Vector2.zero);
+        taskBodyRect.offsetMin = new Vector2(22f, 10f);
+        taskBodyRect.offsetMax = new Vector2(-18f, -42f);
+        taskText = AddText(taskBody.transform, "CurrentTask", primaryTask, 19f, Cream, FontStyles.Bold, TextAlignmentOptions.TopLeft, new Vector2(0f, 0.48f), new Vector2(1f, 1f), new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
+        taskDetails = AddText(taskBody.transform, "TaskDetails", secondaryTask, 14f, Muted, FontStyles.Normal, TextAlignmentOptions.BottomLeft, new Vector2(0f, 0f), new Vector2(1f, 0.46f), new Vector2(0f, 0f), Vector2.zero, Vector2.zero);
 
-        promptPanel = CreatePanel(root, "InteractionPrompt", ForestLight, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(610f, 60f), new Vector2(0f, 34f));
+        promptPanel = CreatePanel(root, "InteractionPrompt", ForestLight, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(540f, 54f), new Vector2(0f, 28f));
         AddAccent(promptPanel.transform, "Accent", Gold, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(5f, 0f), new Vector2(0f, 0f));
-        promptText = AddText(promptPanel.transform, "PromptText", "", 19f, Cream, FontStyles.Bold, TextAlignmentOptions.Center, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(14f, 0f), new Vector2(-28f, 0f));
+        promptText = AddText(promptPanel.transform, "PromptText", "", 17f, Cream, FontStyles.Bold, TextAlignmentOptions.Center, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(14f, 0f), new Vector2(-28f, 0f));
         promptPanel.SetActive(false);
 
-        dialoguePanel = CreatePanel(root, "Dialogue", Forest, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(1320f, 202f), new Vector2(0f, 42f));
+        dialoguePanel = CreatePanel(root, "Dialogue", Forest, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(1160f, 174f), new Vector2(0f, 32f));
         AddAccent(dialoguePanel.transform, "Accent", Gold, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(6f, 0f), new Vector2(0f, 0f));
-        speakerText = AddText(dialoguePanel.transform, "Speaker", "", 18f, Gold, FontStyles.Bold, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(30f, -22f), new Vector2(-60f, 28f));
-        dialogueText = AddText(dialoguePanel.transform, "DialogueText", "", 24f, Cream, FontStyles.Normal, TextAlignmentOptions.TopLeft, new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(0f, 0.5f), new Vector2(30f, 12f), new Vector2(-60f, -54f));
+        speakerText = AddText(dialoguePanel.transform, "Speaker", "", 16f, Gold, FontStyles.Bold, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(28f, -18f), new Vector2(-56f, 24f));
+        dialogueText = AddText(dialoguePanel.transform, "DialogueText", "", 22f, Cream, FontStyles.Normal, TextAlignmentOptions.TopLeft, new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(0f, 0.5f), new Vector2(28f, 10f), new Vector2(-56f, -46f));
         dialogueText.rectTransform.anchorMin = Vector2.zero;
         dialogueText.rectTransform.anchorMax = Vector2.one;
         dialogueText.rectTransform.pivot = new Vector2(0f, 1f);
-        dialogueText.rectTransform.offsetMin = new Vector2(30f, 22f);
-        dialogueText.rectTransform.offsetMax = new Vector2(-60f, -58f);
+        dialogueText.rectTransform.offsetMin = new Vector2(28f, 18f);
+        dialogueText.rectTransform.offsetMax = new Vector2(-56f, -46f);
         dialoguePanel.SetActive(false);
 
         BuildShop(root);
@@ -252,7 +254,7 @@ public sealed class GameHUD : MonoBehaviour
 
         GameObject card = CreatePanel(shopPanel.transform, "ShopCard", Forest, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(790f, 590f), Vector2.zero);
         AddAccent(card.transform, "TopAccent", Gold, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, 5f), Vector2.zero);
-        AddText(card.transform, "ShopTitle", "LOJA DO VILAREJO", 32f, Cream, FontStyles.Bold, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(42f, -34f), new Vector2(-84f, 44f));
+        AddText(card.transform, "ShopTitle", "Loja do vilarejo", 28f, Cream, FontStyles.Bold, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(42f, -34f), new Vector2(-84f, 44f));
         AddText(card.transform, "ShopSubtitle", "Venda aqui o que você coletou.", 18f, Muted, FontStyles.Normal, TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(42f, -80f), new Vector2(-84f, 30f));
 
         GameObject listPanel = CreatePanel(card.transform, "ShopContentsPanel", ForestLight, new Vector2(0f, 0.28f), new Vector2(1f, 0.72f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
@@ -261,10 +263,10 @@ public sealed class GameHUD : MonoBehaviour
         listRect.offsetMax = new Vector2(-36f, 0f);
         shopSummary = AddText(listPanel.transform, "ShopContents", "", 21f, Cream, FontStyles.Normal, TextAlignmentOptions.TopLeft, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(24f, 18f), new Vector2(-48f, -36f));
 
-        shopPrice = AddText(card.transform, "ShopTotal", "VALOR DA VENDA  ·  R$ 0", 22f, Gold, FontStyles.Bold, TextAlignmentOptions.Center, new Vector2(0.05f, 0.19f), new Vector2(0.95f, 0.28f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-        shopSellButton = CreateButton(card.transform, "SellButton", "SEM ITENS PARA VENDER", Gold, Forest, new Vector2(0.08f, 0.06f), new Vector2(0.55f, 0.17f), new Vector2(0.5f, 0.5f), new Vector2(-10f, 0f), SellItems);
+        shopPrice = AddText(card.transform, "ShopTotal", "Total da venda · R$ 0", 20f, Gold, FontStyles.Bold, TextAlignmentOptions.Center, new Vector2(0.05f, 0.19f), new Vector2(0.95f, 0.28f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        shopSellButton = CreateButton(card.transform, "SellButton", "Sem itens para vender", Gold, Forest, new Vector2(0.08f, 0.06f), new Vector2(0.55f, 0.17f), new Vector2(0.5f, 0.5f), new Vector2(-10f, 0f), SellItems);
         shopSellLabel = shopSellButton.GetComponentInChildren<TextMeshProUGUI>();
-        CreateButton(card.transform, "CloseButton", "VOLTAR  ·  ESC", ForestLight, Cream, new Vector2(0.57f, 0.06f), new Vector2(0.92f, 0.17f), new Vector2(0.5f, 0.5f), new Vector2(10f, 0f), CloseShopFromButton);
+        CreateButton(card.transform, "CloseButton", "Voltar · Esc", ForestLight, Cream, new Vector2(0.57f, 0.06f), new Vector2(0.92f, 0.17f), new Vector2(0.5f, 0.5f), new Vector2(10f, 0f), CloseShopFromButton);
 
         shopPanel.SetActive(false);
     }
@@ -398,15 +400,15 @@ public sealed class GameHUD : MonoBehaviour
         int itemCount = shopInventory.TotalItens;
         int total = shopInventory.CalcularValorTotal();
         shopPrice.text = itemCount > 0
-            ? "VALOR DA VENDA  ·  R$ " + total.ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))
-            : "NENHUMA VENDA DISPONÍVEL";
+            ? "Total da venda · R$ " + total.ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))
+            : "Nenhuma venda disponível";
         shopSummary.text = itemCount > 0
             ? shopInventory.GetResumoInventario()
-            : "Sua sacola está vazia.\n\nColete maçãs pela vila e volte para vender.";
+            : "Sua sacola está vazia.\n\nNão há parafusos para vender.";
         shopSellButton.interactable = itemCount > 0;
         shopSellLabel.text = itemCount > 0
-            ? "VENDER TUDO  ·  R$ " + total.ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))
-            : "SEM ITENS PARA VENDER";
+            ? "Vender tudo · R$ " + total.ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))
+            : "Sem itens para vender";
     }
 
     private void SellItems()
@@ -434,7 +436,7 @@ public sealed class GameHUD : MonoBehaviour
         if (taskBody != null)
             taskBody.SetActive(tasksExpanded);
         if (tasksRect != null)
-            tasksRect.sizeDelta = new Vector2(480f, tasksExpanded ? 156f : 58f);
+            tasksRect.sizeDelta = new Vector2(430f, tasksExpanded ? 136f : 52f);
     }
 
     private void SetFadeInternal(float alpha)
@@ -468,7 +470,7 @@ public sealed class GameHUD : MonoBehaviour
     {
         EnsureCreated();
         instance.collectionSummary = "Sacola: " + Mathf.Max(0, itemCount) +
-            " maçãs  ·  R$ " + Mathf.Max(0, totalValue).ToString("N0", CultureInfo.GetCultureInfo("pt-BR"));
+            " parafusos  ·  R$ " + Mathf.Max(0, totalValue).ToString("N0", CultureInfo.GetCultureInfo("pt-BR"));
         instance.AtualizarDetalhesTarefa();
     }
 
@@ -558,6 +560,24 @@ public sealed class GameHUD : MonoBehaviour
         instance.speakerText.gameObject.SetActive(!string.IsNullOrEmpty(speaker));
         instance.dialogueText.text = body;
         instance.dialoguePanel.SetActive(true);
+        if (instance.dialogueSound != null && instance.dialogueAudio != null)
+            instance.dialogueAudio.PlayOneShot(instance.dialogueSound, 0.8f);
+    }
+
+    public static void SetDialogueSound(AudioClip clip)
+    {
+        EnsureCreated();
+        if (clip == null)
+            return;
+
+        instance.dialogueSound = clip;
+        if (instance.dialogueAudio == null)
+            instance.dialogueAudio = instance.gameObject.AddComponent<AudioSource>();
+        instance.dialogueAudio.playOnAwake = false;
+        instance.dialogueAudio.loop = false;
+        instance.dialogueAudio.spatialBlend = 0f;
+        instance.dialogueAudio.dopplerLevel = 0f;
+        instance.dialogueAudio.volume = 0.8f;
     }
 
     public static void HideDialogue()

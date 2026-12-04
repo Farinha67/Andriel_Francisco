@@ -8,6 +8,7 @@ public sealed class CutscenePresentation : MonoBehaviour
     [SerializeField] private Canvas legacyCanvas;
     [SerializeField] private Transform cinematicCamera;
     [SerializeField] private SceneTransition sceneTransition;
+    [SerializeField] private AudioClip efeitoSonoroFalas;
 
     private struct DialogueBeat
     {
@@ -27,9 +28,9 @@ public sealed class CutscenePresentation : MonoBehaviour
 
     private static readonly DialogueBeat[] Beats =
     {
-        new DialogueBeat(0.38f, 2.12f, "RÁDIO", "Central, carro capotado na estrada. Preciso de apoio."),
-        new DialogueBeat(2.42f, 5.92f, "NETO", "Vó! O tapete caiu. Você se machucou?"),
-        new DialogueBeat(6.72f, 9.35f, "RÁDIO", "Entendido. A equipe já está a caminho. Fique perto do carro.")
+        new DialogueBeat(0.38f, 2.12f, "Rádio", "Central, aqui é a patrulha. Encontrei um carro capotado na estrada. Preciso de apoio."),
+        new DialogueBeat(2.42f, 5.92f, "Neto", "Vó! O tapete caiu. Você se machucou?"),
+        new DialogueBeat(6.72f, 9.35f, "Rádio", "Entendido. A equipe já está a caminho. Fique perto do carro.")
     };
 
     private PlayableDirector director;
@@ -39,12 +40,24 @@ public sealed class CutscenePresentation : MonoBehaviour
     private TextMeshProUGUI subtitle;
     private Image impactFlash;
     private Image fadeImage;
+    private AudioSource audioDialogo;
     private Vector3 cameraRestPosition;
     private int activeBeat = -1;
 
     private void Awake()
     {
         director = GetComponent<PlayableDirector>();
+
+        if (efeitoSonoroFalas != null)
+        {
+            GameObject audioObject = new GameObject("Dialogue sound");
+            audioObject.transform.SetParent(transform, false);
+            audioDialogo = audioObject.AddComponent<AudioSource>();
+            audioDialogo.playOnAwake = false;
+            audioDialogo.spatialBlend = 0f;
+            audioDialogo.dopplerLevel = 0f;
+            audioDialogo.volume = 0.8f;
+        }
 
         if (legacyCanvas != null)
             legacyCanvas.enabled = false;
@@ -99,6 +112,8 @@ public sealed class CutscenePresentation : MonoBehaviour
                 subtitle.text = Beats[activeBeat].text;
                 subtitle.ForceMeshUpdate();
                 subtitle.maxVisibleCharacters = 0;
+                if (audioDialogo != null)
+                    audioDialogo.PlayOneShot(efeitoSonoroFalas, 0.8f);
             }
             else
             {
@@ -189,16 +204,16 @@ public sealed class CutscenePresentation : MonoBehaviour
         cinematicGroup.blocksRaycasts = false;
 
         Color letterbox = new Color(0.018f, 0.023f, 0.028f, 0.97f);
-        CreateBar(cinematicElements.transform, "Top Letterbox", letterbox, true, 76f);
-        CreateBar(cinematicElements.transform, "Bottom Letterbox", letterbox, false, 76f);
+        CreateBar(cinematicElements.transform, "Top Letterbox", letterbox, true, 58f);
+        CreateBar(cinematicElements.transform, "Bottom Letterbox", letterbox, false, 58f);
 
-        Image card = CreateImage(cinematicElements.transform, "Subtitle Card", new Color(0.035f, 0.047f, 0.056f, 0.96f));
+        Image card = CreateImage(cinematicElements.transform, "Subtitle Card", new Color(0.055f, 0.105f, 0.09f, 0.96f));
         RectTransform cardRect = card.rectTransform;
         cardRect.anchorMin = new Vector2(0.5f, 0f);
         cardRect.anchorMax = new Vector2(0.5f, 0f);
         cardRect.pivot = new Vector2(0.5f, 0f);
-        cardRect.anchoredPosition = new Vector2(0f, 96f);
-        cardRect.sizeDelta = new Vector2(1160f, 158f);
+        cardRect.anchoredPosition = new Vector2(0f, 78f);
+        cardRect.sizeDelta = new Vector2(1040f, 136f);
         card.raycastTarget = false;
 
         captionGroup = card.gameObject.AddComponent<CanvasGroup>();
@@ -212,13 +227,13 @@ public sealed class CutscenePresentation : MonoBehaviour
         accentRect.anchorMax = new Vector2(0f, 1f);
         accentRect.pivot = new Vector2(0f, 0.5f);
         accentRect.anchoredPosition = Vector2.zero;
-        accentRect.sizeDelta = new Vector2(5f, 0f);
+        accentRect.sizeDelta = new Vector2(4f, 0f);
         accent.raycastTarget = false;
 
         speakerLabel = CreateText(
             card.transform,
             "Speaker",
-            18f,
+            15f,
             new Color(0.91f, 0.72f, 0.43f, 1f),
             FontStyles.Bold,
             TextAlignmentOptions.TopLeft);
@@ -226,21 +241,21 @@ public sealed class CutscenePresentation : MonoBehaviour
         speakerRect.anchorMin = new Vector2(0f, 1f);
         speakerRect.anchorMax = new Vector2(1f, 1f);
         speakerRect.pivot = new Vector2(0f, 1f);
-        speakerRect.anchoredPosition = new Vector2(30f, -20f);
-        speakerRect.sizeDelta = new Vector2(-58f, 28f);
+        speakerRect.anchoredPosition = new Vector2(26f, -16f);
+        speakerRect.sizeDelta = new Vector2(-52f, 24f);
 
         subtitle = CreateText(
             card.transform,
             "Subtitle",
-            30f,
+            26f,
             new Color(0.96f, 0.96f, 0.92f, 1f),
             FontStyles.Normal,
             TextAlignmentOptions.TopLeft);
         RectTransform subtitleRect = subtitle.rectTransform;
         subtitleRect.anchorMin = Vector2.zero;
         subtitleRect.anchorMax = Vector2.one;
-        subtitleRect.offsetMin = new Vector2(30f, 20f);
-        subtitleRect.offsetMax = new Vector2(-30f, -51f);
+        subtitleRect.offsetMin = new Vector2(26f, 16f);
+        subtitleRect.offsetMax = new Vector2(-26f, -43f);
         subtitle.textWrappingMode = TextWrappingModes.Normal;
         subtitle.overflowMode = TextOverflowModes.Ellipsis;
         subtitle.maxVisibleCharacters = 0;

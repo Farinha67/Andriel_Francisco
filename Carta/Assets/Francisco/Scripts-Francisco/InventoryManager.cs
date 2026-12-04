@@ -16,6 +16,14 @@ public static class GameEconomy
             return initialized ? balance : PlayerPrefs.GetInt(BalanceKey, 0);
         }
     }
+    public static void StartNewGame(int startingBalance)
+    {
+        balance = Mathf.Max(0, startingBalance);
+        initialized = true;
+        PlayerPrefs.SetInt(BalanceKey, balance);
+        PlayerPrefs.Save();
+    }
+
     public static void EnsureInitialized(int startingBalance)
     {
         if (initialized) return;
@@ -46,6 +54,8 @@ public static class GameEconomy
 
 public class InventoryManager : MonoBehaviour
 {
+    private static InventoryManager instance;
+
     [System.Serializable]
     public class ItemStack
     {
@@ -59,8 +69,19 @@ public class InventoryManager : MonoBehaviour
     [SerializeField] private TMP_Text dinheiroTexto;
     [Header("Starting money")]
     [SerializeField, Min(0)] private int dinheiroInicial = 0;
+    [SerializeField] private AudioClip efeitoVenda;
     private readonly List<ItemStack> itens = new List<ItemStack>();
+    private AudioSource audioEfeitos;
     public int Dinheiro { get { return GameEconomy.Balance; } }
+
+    public static void StartNewGame(int startingBalance = 0)
+    {
+        GameEconomy.StartNewGame(startingBalance);
+        if (instance == null) return;
+        instance.itens.Clear();
+        instance.AtualizarInterface();
+        instance.AtualizarStatusHUD();
+    }
     public int TotalItens
     {
         get { int total = 0; for (int i = 0; i < itens.Count; i++) total += itens[i].quantidade; return total; }
@@ -68,9 +89,27 @@ public class InventoryManager : MonoBehaviour
 
     private void Awake()
     {
+        if (instance != null && instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        instance = this;
+        DontDestroyOnLoad(gameObject);
+        audioEfeitos = GetComponent<AudioSource>();
+        if (audioEfeitos == null) audioEfeitos = gameObject.AddComponent<AudioSource>();
+        audioEfeitos.playOnAwake = false;
+        audioEfeitos.spatialBlend = 0f;
         GameEconomy.EnsureInitialized(dinheiroInicial);
         AtualizarInterface();
         AtualizarStatusHUD();
+    }
+
+    private void OnDestroy()
+    {
+        if (instance == this)
+            instance = null;
     }
 
     public void AdicionarItem(ItemData item)
@@ -109,6 +148,8 @@ public class InventoryManager : MonoBehaviour
     {
         int total = CalcularValorTotal();
         if (total <= 0) { GameHUD.ShowToast("Sua sacola está vazia."); return; }
+        if (efeitoVenda != null && audioEfeitos != null)
+            audioEfeitos.PlayOneShot(efeitoVenda, 0.8f);
         GameEconomy.AddMoney(total);
         itens.Clear();
         AtualizarInterface();
@@ -120,7 +161,7 @@ public class InventoryManager : MonoBehaviour
 
     public void AtualizarInterface()
     {
-        if (inventarioTexto != null) inventarioTexto.text = itens.Count == 0 ? "SACOLA\nVazia" : "SACOLA\n" + GetResumoInventario();
+        if (inventarioTexto != null) inventarioTexto.text = itens.Count == 0 ? "Sacola\nVazia" : "Sacola\n" + GetResumoInventario();
         if (dinheiroTexto != null) dinheiroTexto.text = "R$ " + Dinheiro.ToString("N0", CultureInfo.GetCultureInfo("pt-BR"));
     }
 }

@@ -13,7 +13,7 @@ public class CarController : MonoBehaviour
 
     [Header("FREIO")]
     [SerializeField] private float forcaFreio = 12f;
-    [SerializeField] private float desaceleracao = 2f;
+    [SerializeField] private float desaceleracao = 6f;
 
     [Header("ADERENCIA")]
     [SerializeField] private float aderenciaLateral = 5f;
@@ -28,9 +28,11 @@ public class CarController : MonoBehaviour
 
     [Header("SAIDA")]
     public Transform exitPoint;
+    public Transform driverSeatPoint;
 
     [Header("SOM")]
     [SerializeField] private AudioSource audioMotor;
+    [SerializeField] private AudioClip somMotor;
 
     [Header("DEBUG")]
     [SerializeField] private bool debugar = true;
@@ -47,7 +49,50 @@ public class CarController : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
-        AplicarMaterialSemAtrito();
+        ConfigurarAudioMotor(somMotor);
+        AplicarMaterialDeAderencia();
+    }
+
+    public void ConfigurarParaViagem(Transform pontoDeSaida, Transform pontoMotorista)
+    {
+        exitPoint = pontoDeSaida;
+        driverSeatPoint = pontoMotorista;
+    }
+
+    public void ConfigurarAudioMotor(AudioClip clip)
+    {
+        if (clip != null)
+            somMotor = clip;
+
+        if (audioMotor == null)
+            audioMotor = GetComponent<AudioSource>();
+        if (audioMotor == null)
+            audioMotor = gameObject.AddComponent<AudioSource>();
+
+        if (somMotor != null)
+            audioMotor.clip = somMotor;
+
+        audioMotor.playOnAwake = false;
+        audioMotor.loop = true;
+        audioMotor.spatialBlend = 0.15f;
+        audioMotor.dopplerLevel = 0f;
+        audioMotor.volume = 0.65f;
+        audioMotor.pitch = 0.82f;
+        audioMotor.minDistance = 2f;
+        audioMotor.maxDistance = 35f;
+    }
+
+    public void PararParaTransicao()
+    {
+        DesativarModoDirigir();
+        if (rb == null)
+            rb = GetComponent<Rigidbody>();
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+            rb.isKinematic = true;
+        }
     }
 
     private void Start()
@@ -56,8 +101,10 @@ public class CarController : MonoBehaviour
         rb.linearDamping = drag;
         rb.angularDamping = angularDrag;
 
-        rb.useGravity = true;
-        rb.isKinematic = false;
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+        rb.useGravity = false;
+        rb.isKinematic = true;
 
         rb.interpolation = RigidbodyInterpolation.Interpolate;
         rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
@@ -73,20 +120,17 @@ public class CarController : MonoBehaviour
             audioMotor.loop = true;
             audioMotor.Stop();
         }
-
-        // CORRIGIDO: só desativa se ninguém ativou antes
-        if (!estaDirigindo)
-            DesativarModoDirigir();
+        DesativarModoDirigir();
     }
 
     // Colliders com atrito alto prendem o carro no chão
-    private void AplicarMaterialSemAtrito()
+    private void AplicarMaterialDeAderencia()
     {
-        PhysicsMaterial mat = new PhysicsMaterial("CarroSemAtrito")
+        PhysicsMaterial mat = new PhysicsMaterial("CarroComAderencia")
         {
-            dynamicFriction = 0f,
-            staticFriction = 0f,
-            frictionCombine = PhysicsMaterialCombine.Minimum,
+            dynamicFriction = 0.35f,
+            staticFriction = 0.45f,
+            frictionCombine = PhysicsMaterialCombine.Average,
             bounciness = 0f
         };
 
@@ -212,26 +256,42 @@ public class CarController : MonoBehaviour
 
     private void ControlarSom()
     {
-        if (audioMotor == null)
+        if (audioMotor == null || audioMotor.clip == null)
             return;
 
-        bool acelerando = Mathf.Abs(movimento) > 0.1f;
+        float velocidade = rb != null ? rb.linearVelocity.magnitude : 0f;
+        float acelerador = Mathf.Clamp01(Mathf.Abs(movimento));
+        float velocidadeNormalizada = Mathf.Clamp01(velocidade / Mathf.Max(1f, velocidadeMaxima));
+        float intensidade = Mathf.Clamp01(acelerador * 0.55f + velocidadeNormalizada * 0.45f);
+        float pitchAlvo = Mathf.Lerp(0.82f, 1.4f, intensidade);
+        float volumeAlvo = Mathf.Lerp(0.34f, 0.72f, intensidade);
 
-        if (acelerando && !audioMotor.isPlaying)
+        audioMotor.pitch = Mathf.Lerp(audioMotor.pitch, pitchAlvo, Time.deltaTime * 3f);
+        audioMotor.volume = Mathf.Lerp(audioMotor.volume, volumeAlvo, Time.deltaTime * 3f);
+        if (!audioMotor.isPlaying)
             audioMotor.Play();
-        else if (!acelerando && audioMotor.isPlaying)
-            audioMotor.Stop();
     }
 
     public void AtivarModoDirigir()
     {
+        if (rb == null)
+            rb = GetComponent<Rigidbody>();
+        if (rb == null)
+            return;
+
         estaDirigindo = true;
 
         movimento = 0f;
         direcao = 0f;
 
         rb.isKinematic = false;
+        rb.useGravity = true;
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
         rb.WakeUp();
+
+        if (audioMotor != null && audioMotor.clip != null && !audioMotor.isPlaying)
+            audioMotor.Play();
 
         if (cameraCarro != null)
         {
@@ -254,6 +314,19 @@ public class CarController : MonoBehaviour
 
         if (audioMotor != null)
             audioMotor.Stop();
+
+        if (rb == null)
+            rb = GetComponent<Rigidbody>();
+        if (rb != null)
+        {
+            if (!rb.isKinematic)
+            {
+                rb.linearVelocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+            }
+            rb.useGravity = false;
+            rb.isKinematic = true;
+        }
 
         if (cameraCarro != null)
         {

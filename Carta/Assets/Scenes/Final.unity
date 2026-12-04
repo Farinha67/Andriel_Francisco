@@ -1991,6 +1991,8 @@ MonoBehaviour:
   nomeCenaInterrogatorio: InterrogatorioFinal
   duracaoFade: 2.2
   tempoDialogo: 4
+  efeitoSonoroSirenePolicia: {fileID: 8300000, guid: a593b80750b952d4d820ed2fe14bf6e8, type: 3}
+  efeitoSonoroFalas: {fileID: 8300000, guid: 8fb1e5fc0b542c94f9b4b93ccccd2d1f, type: 3}
 --- !u!4 &1160304182
 Transform:
   m_ObjectHideFlags: 0

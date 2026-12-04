@@ -9269,6 +9269,8 @@ MonoBehaviour:
   grandma: {fileID: 94159116}
   proximaCena: DriveGame
   tempoTelaPreta: 5
+  efeitoSonoroFalas: {fileID: 8300000, guid: 8fb1e5fc0b542c94f9b4b93ccccd2d1f, type: 3}
+  somMotorCarro: {fileID: 8300000, guid: cf286f23690d3664d9e9607821797a22, type: 3}
 --- !u!4 &1806468559
 Transform:
   m_ObjectHideFlags: 0

@@ -47,3 +47,4 @@ MonoBehaviour:
   inventarioTexto: {fileID: 0}
   dinheiroTexto: {fileID: 0}
   dinheiroInicial: 0
+  efeitoVenda: {fileID: 8300000, guid: cd2b792974b28eb4891a554a30250055, type: 3}

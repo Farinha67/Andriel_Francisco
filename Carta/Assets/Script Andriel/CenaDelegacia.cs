@@ -15,6 +15,7 @@ public class CenaDelegacia : MonoBehaviour
     public Transform pontoEntradaCarro;
     public float velocidadeCarro = 8f;
     public float distanciaCarro = 3f;
+    [SerializeField] private AudioClip efeitoSonoroSirenePolicia;
     [Header("Officer walking")]
     public RuntimeAnimatorController walkController;
     public float velocidadeCaminhada = 1.7f;
@@ -23,6 +24,7 @@ public class CenaDelegacia : MonoBehaviour
     public float duracaoFade = 2f;
     [Header("Dialogue")]
     public float tempoDialogo = 3f;
+    [SerializeField] private AudioClip efeitoSonoroFalas;
 
     private bool conversando;
     private bool dialogoConcluido;
@@ -31,6 +33,7 @@ public class CenaDelegacia : MonoBehaviour
 
     private void Start()
     {
+        GameHUD.SetDialogueSound(efeitoSonoroFalas);
         if (carroPolicia != null) carroPolicia.SetActive(false);
         GameHUD.SetTask("V\u00E1 \u00E0 delegacia e fale com um oficial");
         GameHUD.SetTaskDetails("Aproxime-se e aperte E para conversar.");
@@ -88,6 +91,7 @@ public class CenaDelegacia : MonoBehaviour
         if (carroPolicia != null)
         {
             carroPolicia.SetActive(true);
+            TocarSireneDaViatura();
             if (pontoChegada != null)
             {
                 while (DistanciaHorizontal(carroPolicia.transform.position, pontoChegada.position) > 0.2f)
@@ -109,6 +113,22 @@ public class CenaDelegacia : MonoBehaviour
             carroCorpo.isKinematic = true;
         }
         yield return StartCoroutine(AcompanharAteViatura());
+    }
+
+    private void TocarSireneDaViatura()
+    {
+        if (carroPolicia == null || efeitoSonoroSirenePolicia == null)
+            return;
+
+        AudioSource sirene = carroPolicia.AddComponent<AudioSource>();
+        sirene.clip = efeitoSonoroSirenePolicia;
+        sirene.playOnAwake = false;
+        sirene.loop = false;
+        sirene.volume = 0.8f;
+        sirene.spatialBlend = 0.35f;
+        sirene.minDistance = 8f;
+        sirene.maxDistance = 80f;
+        sirene.Play();
     }
 
     private IEnumerator AcompanharAteViatura()

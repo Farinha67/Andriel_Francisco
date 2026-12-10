@@ -608,8 +608,37 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 100000, guid: 63378c9e93891ba43b71973b16224476, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 263092682}
   m_SourcePrefab: {fileID: 100100000, guid: 63378c9e93891ba43b71973b16224476, type: 3}
+--- !u!1 &263092681 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 100000, guid: 63378c9e93891ba43b71973b16224476, type: 3}
+  m_PrefabInstance: {fileID: 263092680}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &263092682
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 263092681}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 302.8625, y: 61.01444, z: 167.3613}
+  m_Center: {x: -0.8747669, y: 37.647938, z: 28.360374}
 --- !u!1 &277680615 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -927199367670048503, guid: 85d4e0981a5b87e4c8ac3bb8f15a83a6, type: 3}
@@ -814,6 +843,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 100000, guid: 1875dbcb933847e438464aa6d4c6dc32, type: 3}
       insertIndex: -1
       addedObject: {fileID: 634971746}
+    - targetCorrespondingSourceObject: {fileID: 100000, guid: 1875dbcb933847e438464aa6d4c6dc32, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 634971747}
   m_SourcePrefab: {fileID: 100100000, guid: 1875dbcb933847e438464aa6d4c6dc32, type: 3}
 --- !u!1 &634971743 stripped
 GameObject:
@@ -842,6 +874,27 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 0}
+--- !u!65 &634971747
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 634971743}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 450.32898, y: 70.93712, z: 152.68576}
+  m_Center: {x: -3.3174884, y: 34.968533, z: 12.082728}
 --- !u!1 &640047254
 GameObject:
   m_ObjectHideFlags: 0
@@ -1987,11 +2040,12 @@ MonoBehaviour:
   pontoEntradaCarro: {fileID: 1893850772}
   velocidadeCarro: 42
   distanciaCarro: 3
+  efeitoSonoroSirenePolicia: {fileID: 8300000, guid: a593b80750b952d4d820ed2fe14bf6e8, type: 3}
   walkController: {fileID: 9100000, guid: 4956995e9d412684f9656ec3f94d513f, type: 2}
+  velocidadeCaminhada: 1.7
   nomeCenaInterrogatorio: InterrogatorioFinal
   duracaoFade: 2.2
   tempoDialogo: 4
-  efeitoSonoroSirenePolicia: {fileID: 8300000, guid: a593b80750b952d4d820ed2fe14bf6e8, type: 3}
   efeitoSonoroFalas: {fileID: 8300000, guid: 8fb1e5fc0b542c94f9b4b93ccccd2d1f, type: 3}
 --- !u!4 &1160304182
 Transform:

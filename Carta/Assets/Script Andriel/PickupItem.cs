@@ -7,6 +7,7 @@ public class PickupItem : MonoBehaviour
     public Transform cameraTransform;
     [Header("Settings")]
     public float pickupRange = 5f;
+    [SerializeField] private Vector3 handOffset = new Vector3(0f, 0.1f, 0.72f);
 
     private GameObject heldItem;
     private Rigidbody heldRb;
@@ -29,7 +30,7 @@ public class PickupItem : MonoBehaviour
         if (handPoint != null)
         {
             handPoint.SetParent(transform, false);
-            handPoint.localPosition = new Vector3(0f, 0.68f, 0.52f);
+            handPoint.localPosition = handOffset;
             handPoint.localRotation = Quaternion.identity;
             handPoint.localScale = Vector3.one;
         }

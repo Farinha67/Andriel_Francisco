@@ -1352,6 +1352,7 @@ MonoBehaviour:
   handPoint: {fileID: 7910276571375375869}
   cameraTransform: {fileID: 0}
   pickupRange: 3
+  handOffset: {x: 0, y: 0.1, z: 0.72}
 --- !u!114 &1864365968201092589
 MonoBehaviour:
   m_ObjectHideFlags: 0

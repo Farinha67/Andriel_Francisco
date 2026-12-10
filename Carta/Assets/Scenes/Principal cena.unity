@@ -7914,6 +7914,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5bfab021f5bfbd409d18d87c00d87da, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BoxCounter
+  counterText: {fileID: 0}
+  currentBoxes: 0
+  maxBoxes: 5
 --- !u!4 &1294452145
 Transform:
   m_ObjectHideFlags: 0
@@ -9088,17 +9091,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1671424118}
   m_CullTransparentMesh: 1
---- !u!114 &1704083833 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 511310313428763741, guid: cacf3f4f0889b364ea5d42072658acd4, type: 3}
-  m_PrefabInstance: {fileID: 847949388517599108}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &1714634861
 GameObject:
   m_ObjectHideFlags: 0
@@ -9269,8 +9261,6 @@ MonoBehaviour:
   grandma: {fileID: 94159116}
   proximaCena: DriveGame
   tempoTelaPreta: 5
-  efeitoSonoroFalas: {fileID: 8300000, guid: 8fb1e5fc0b542c94f9b4b93ccccd2d1f, type: 3}
-  somMotorCarro: {fileID: 8300000, guid: cf286f23690d3664d9e9607821797a22, type: 3}
 --- !u!4 &1806468559
 Transform:
   m_ObjectHideFlags: 0
@@ -9952,7 +9942,7 @@ PrefabInstance:
     - target: {fileID: 3214698424410105235, guid: 4da91a48180f64e438c613cf0a3af218, type: 3}
       propertyPath: inventarioTexto
       value: 
-      objectReference: {fileID: 1704083833}
+      objectReference: {fileID: 0}
     - target: {fileID: 6118420620000588078, guid: 4da91a48180f64e438c613cf0a3af218, type: 3}
       propertyPath: m_Name
       value: InventoryManager
@@ -10311,6 +10301,10 @@ PrefabInstance:
       propertyPath: inventario
       value: 
       objectReference: {fileID: 1786364974}
+    - target: {fileID: 1864365968201092589, guid: cacf3f4f0889b364ea5d42072658acd4, type: 3}
+      propertyPath: painelLoja
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 2249720561151828017, guid: cacf3f4f0889b364ea5d42072658acd4, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
@@ -10475,6 +10469,14 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -146.209
       objectReference: {fileID: 0}
+    - target: {fileID: 7744384336157813542, guid: cacf3f4f0889b364ea5d42072658acd4, type: 3}
+      propertyPath: promptNPC
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 7744384336157813542, guid: cacf3f4f0889b364ea5d42072658acd4, type: 3}
+      propertyPath: textoPrompt
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 7824646311046646782, guid: cacf3f4f0889b364ea5d42072658acd4, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
@@ -10552,6 +10554,7 @@ PrefabInstance:
     - {fileID: 454403114818063286, guid: cacf3f4f0889b364ea5d42072658acd4, type: 3}
     - {fileID: 3777528117733332461, guid: cacf3f4f0889b364ea5d42072658acd4, type: 3}
     - {fileID: 6449884038826038770, guid: cacf3f4f0889b364ea5d42072658acd4, type: 3}
+    - {fileID: 5935208983956695101, guid: cacf3f4f0889b364ea5d42072658acd4, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: cacf3f4f0889b364ea5d42072658acd4, type: 3}
